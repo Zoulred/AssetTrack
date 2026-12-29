@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/services/app_settings.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../authentication/providers/auth_provider.dart';
@@ -75,7 +76,7 @@ class ProfileScreen extends ConsumerWidget {
                                     fontSize: 16, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 2),
                             Text(email,
-                                style: const TextStyle(
+                                style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12)),
                             const SizedBox(height: 6),
@@ -108,10 +109,9 @@ class ProfileScreen extends ConsumerWidget {
           _item(Icons.lock_rounded, 'Change Password',
               () => _changePassword(context, ref)),
           _section('Preferences'),
-          _item(Icons.notifications_outlined, 'Notification Preferences',
-              () => _noop()),
-          _item(
-              Icons.brightness_6_rounded, 'Dark / Light Theme', () => _noop()),
+          _notificationPreference(context, ref),
+          _item(Icons.brightness_6_rounded, 'Dark / Light Theme',
+              () => _changeTheme(context, ref)),
           _section('Information'),
           _item(Icons.info_outline_rounded, 'About Assetttracker',
               () => _about(context)),
@@ -151,8 +151,72 @@ class ProfileScreen extends ConsumerWidget {
         ),
       );
 
-  void _noop() {
-    // Placeholder for unimplemented features
+  Widget _notificationPreference(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(appSettingsProvider).maintenanceAlertsEnabled;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: SwitchListTile(
+        secondary: const Icon(Icons.notifications_outlined,
+            color: AppColors.accentCyan),
+        title: const Text('Notification Preferences'),
+        subtitle: const Text('Show the maintenance alert on the dashboard'),
+        value: enabled,
+        onChanged: (value) => _setMaintenanceAlerts(
+          context: context,
+          ref: ref,
+          enabled: value,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setMaintenanceAlerts({
+    required BuildContext context,
+    required WidgetRef ref,
+    required bool enabled,
+  }) async {
+    try {
+      await ref
+          .read(appSettingsProvider.notifier)
+          .setMaintenanceAlertsEnabled(enabled);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Could not save notification preference: $error'),
+          backgroundColor: AppColors.danger,
+        ));
+      }
+    }
+  }
+
+  Future<void> _changeTheme(BuildContext context, WidgetRef ref) async {
+    final current = ref.read(appSettingsProvider).themeMode;
+    final selected = await showDialog<ThemeMode>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Choose Theme'),
+        children: [
+          for (final mode in [ThemeMode.dark, ThemeMode.light])
+            RadioListTile<ThemeMode>(
+              value: mode,
+              groupValue: current,
+              title: Text(mode == ThemeMode.dark ? 'Dark' : 'Light'),
+              onChanged: (value) => Navigator.pop(dialogContext, value),
+            ),
+        ],
+      ),
+    );
+    if (selected == null) return;
+    try {
+      await ref.read(appSettingsProvider.notifier).setThemeMode(selected);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Could not save theme preference: $error'),
+          backgroundColor: AppColors.danger,
+        ));
+      }
+    }
   }
 
   Future<void> _editProfile(BuildContext context, WidgetRef ref) async {
@@ -185,7 +249,7 @@ class ProfileScreen extends ConsumerWidget {
               decoration: const InputDecoration(labelText: 'Email'),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Changing your email may require confirmation from your inbox.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),

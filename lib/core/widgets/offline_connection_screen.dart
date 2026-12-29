@@ -39,7 +39,7 @@ class OfflineConnectionScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 32),
-                const Text(
+                Text(
                   'No Internet Connection',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -48,7 +48,7 @@ class OfflineConnectionScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Assetttracker needs an internet connection to connect securely.',
                   textAlign: TextAlign.center,
                   style: TextStyle(

@@ -35,7 +35,7 @@ class ScanResultScreen extends ConsumerWidget {
         ),
       ),
       body: async.when(
-        loading: () => const Center(
+        loading: () => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -79,7 +79,7 @@ class _DeviceFoundView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Center(
+        Center(
           child: Text(
             'Device Found',
             style: TextStyle(
@@ -117,7 +117,7 @@ class _DeviceFoundView extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           device.deviceName,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
@@ -126,7 +126,7 @@ class _DeviceFoundView extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           device.assetId,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.accentCyan,
             fontWeight: FontWeight.w600,
           ),
@@ -178,7 +178,7 @@ class _DetailRow extends StatelessWidget {
             width: 100,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
               ),
@@ -187,7 +187,7 @@ class _DetailRow extends StatelessWidget {
           Expanded(
             child: Text(
               (value == null || value!.isEmpty) ? '-' : value!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
               ),
@@ -236,7 +236,7 @@ class _QrContentView extends StatelessWidget {
           child: Text(
             parsed.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -248,7 +248,7 @@ class _QrContentView extends StatelessWidget {
           child: Text(
             parsed.subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
@@ -288,7 +288,7 @@ class _RawContentCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
+              Text(
                 'RAW CONTENT',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -340,7 +340,7 @@ class _RawContentCard extends StatelessWidget {
           const SizedBox(height: 8),
           SelectableText(
             code,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontFamily: 'monospace',
               fontSize: 12,
@@ -618,7 +618,7 @@ class QrContent {
                   children: [
                     Text(
                       label.toUpperCase(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10,
                         letterSpacing: 1.2,
@@ -628,7 +628,7 @@ class QrContent {
                     const SizedBox(height: 6),
                     SelectableText(
                       value,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,

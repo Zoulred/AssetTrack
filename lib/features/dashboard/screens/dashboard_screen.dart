@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/supabase_service.dart';
+import '../../../core/services/app_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../devices/services/device_service.dart';
@@ -36,6 +37,8 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(statsProvider);
+    final maintenanceAlertsEnabled =
+        ref.watch(appSettingsProvider).maintenanceAlertsEnabled;
     final user = SupabaseService.currentUser;
     final name = user?.userMetadata?['full_name'] ??
         user?.email?.split('@').first ??
@@ -76,22 +79,28 @@ class DashboardScreen extends ConsumerWidget {
                     clipBehavior: Clip.none,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.notifications_outlined,
+                        icon: Icon(Icons.notifications_outlined,
                             color: AppColors.textPrimary),
-                        onPressed: () => context.go('/maintenance'),
+                        tooltip: maintenanceAlertsEnabled
+                            ? 'Maintenance notifications'
+                            : 'Maintenance notifications are disabled',
+                        onPressed: maintenanceAlertsEnabled
+                            ? () => context.go('/maintenance')
+                            : null,
                       ),
-                      Positioned(
-                        right: 8,
-                        top: 8,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: AppColors.danger,
-                            shape: BoxShape.circle,
+                      if (maintenanceAlertsEnabled)
+                        Positioned(
+                          right: 8,
+                          top: 8,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: AppColors.danger,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   GestureDetector(
@@ -233,7 +242,7 @@ class DashboardScreen extends ConsumerWidget {
                                                 fontWeight: FontWeight.w600)),
                                         subtitle: Text(
                                             '${d.assetId} • ${d.category ?? '-'}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 color: AppColors.textSecondary,
                                                 fontSize: 12)),
                                         trailing: const Icon(
@@ -271,7 +280,7 @@ class DashboardScreen extends ConsumerWidget {
                                             'Maintenance'),
                                         subtitle: Text(
                                             '${r['device_name'] ?? 'Unknown'} • ${r['status']}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 color: AppColors.textSecondary,
                                                 fontSize: 12)),
                                       ),
@@ -307,8 +316,8 @@ class DashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               Text(label,
-                  style: const TextStyle(
-                      fontSize: 11, color: AppColors.textSecondary),
+                  style:
+                      TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   textAlign: TextAlign.center),
             ],
           ),
@@ -356,9 +365,9 @@ class _EmptyMini extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.inbox_rounded, color: AppColors.textSecondary),
+          Icon(Icons.inbox_rounded, color: AppColors.textSecondary),
           const SizedBox(width: 10),
-          Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(color: AppColors.textSecondary)),
         ],
       ),
     );

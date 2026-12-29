@@ -98,7 +98,7 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
 
                   if (records.isEmpty) return _empty();
                   if (filtered.isEmpty) {
-                    return const Center(
+                    return Center(
                         child: Text('No matches',
                             style: TextStyle(color: AppColors.textSecondary)));
                   }
@@ -166,26 +166,26 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.build_rounded,
+                Icon(Icons.build_rounded,
                     size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: 6),
                 Text(r['maintenance_type'] ?? '-',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(width: 16),
-                const Icon(Icons.calendar_today_rounded,
+                Icon(Icons.calendar_today_rounded,
                     size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: 6),
                 Text(r['maintenance_date'] ?? '-',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
             if ((r['issue_description'] ?? '').toString().isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(r['issue_description'],
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                  style:
+                      TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis),
             ],
@@ -193,11 +193,11 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(Icons.person_rounded,
+                  Icon(Icons.person_rounded,
                       size: 14, color: AppColors.textSecondary),
                   const SizedBox(width: 6),
                   Text(r['technician_name'],
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
@@ -214,7 +214,7 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
           children: [
             Container(
                 padding: const EdgeInsets.all(24),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                     color: AppColors.cardBg, shape: BoxShape.circle),
                 child: const Icon(Icons.build_outlined,
                     size: 48, color: AppColors.accentCyan)),

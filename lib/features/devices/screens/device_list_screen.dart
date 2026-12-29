@@ -138,7 +138,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                     return Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
+                        children: [
                           Icon(Icons.search_off_rounded,
                               size: 64, color: AppColors.textSecondary),
                           SizedBox(height: 16),
@@ -211,7 +211,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                             fontWeight: FontWeight.bold, fontSize: 15)),
                     const SizedBox(height: 4),
                     Text('${d.brand ?? ''} ${d.model ?? ''}'.trim(),
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AppColors.textSecondary, fontSize: 12)),
                     const SizedBox(height: 4),
                     Text(d.assetId,
@@ -228,22 +228,22 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                   ],
                 ),
               ),
-              PopupMenuButton<String>(
-                color: AppColors.cardBg,
-                icon: const Icon(Icons.more_vert_rounded),
-                onSelected: (v) {
-                  if (v == 'edit') context.push('/edit-device/${d.id}');
-                  if (v == 'delete') _confirmDelete(d);
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  if (d.createdBy == SupabaseService.currentUser?.id)
+              if (d.createdBy == SupabaseService.currentUser?.id)
+                PopupMenuButton<String>(
+                  color: AppColors.cardBg,
+                  icon: const Icon(Icons.more_vert_rounded),
+                  onSelected: (v) {
+                    if (v == 'edit') context.push('/edit-device/${d.id}');
+                    if (v == 'delete') _confirmDelete(d);
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(value: 'edit', child: Text('Edit')),
                     const PopupMenuItem(
                         value: 'delete',
                         child: Text('Delete',
                             style: TextStyle(color: AppColors.danger))),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -329,8 +329,8 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(28),
-            decoration: const BoxDecoration(
-                color: AppColors.cardBg, shape: BoxShape.circle),
+            decoration:
+                BoxDecoration(color: AppColors.cardBg, shape: BoxShape.circle),
             child: const Icon(Icons.inventory_2_outlined,
                 size: 56, color: AppColors.accentCyan),
           ),
@@ -338,7 +338,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
           const Text('No devices yet',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Tap + to add your first device',
+          Text('Tap + to add your first device',
               style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 24),
           ElevatedButton.icon(

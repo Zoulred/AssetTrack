@@ -77,7 +77,7 @@ class StatCard extends StatelessWidget {
                 title,
                 maxLines: 2,
                 textAlign: TextAlign.left,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   height: 1.1,
                   color: AppColors.textSecondary,

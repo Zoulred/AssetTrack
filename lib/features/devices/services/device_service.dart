@@ -102,8 +102,18 @@ class DeviceService {
   }
 
   Future<Device> update(String id, Map<String, dynamic> fields) async {
-    final row =
-        await _db.from('devices').update(fields).eq('id', id).select().single();
+    final userId = SupabaseService.currentUser?.id;
+    if (userId == null) {
+      throw StateError('Sign in before editing a device.');
+    }
+    final row = await _db
+        .from('devices')
+        .update(fields)
+        .eq('id', id)
+        .eq('created_by', userId)
+        .isFilter('deleted_at', null)
+        .select()
+        .single();
     return Device.fromJson(row);
   }
 

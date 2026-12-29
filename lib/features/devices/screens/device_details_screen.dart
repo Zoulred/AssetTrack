@@ -33,13 +33,14 @@ class DeviceDetailsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Device Details'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_rounded),
-            onPressed: () async {
-              await context.push('/edit-device/$deviceId');
-              ref.invalidate(deviceDetailsProvider(deviceId));
-            },
-          ),
+          if (async.asData?.value?.createdBy == SupabaseService.currentUser?.id)
+            IconButton(
+              icon: const Icon(Icons.edit_rounded),
+              onPressed: () async {
+                await context.push('/edit-device/$deviceId');
+                ref.invalidate(deviceDetailsProvider(deviceId));
+              },
+            ),
           if (async.asData?.value?.createdBy == SupabaseService.currentUser?.id)
             IconButton(
               icon: const Icon(Icons.delete_rounded, color: AppColors.danger),
@@ -163,7 +164,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
                   child: CircularProgressIndicator())),
           error: (e, _) => Text('Error: $e'),
           data: (records) => records.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.all(16),
                   child: Text('No maintenance records',
                       style: TextStyle(color: AppColors.textSecondary)))
@@ -178,7 +179,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
                               subtitle: Text(
                                   '${r['maintenance_date']} • ${r['status']}\n'
                                   '${r['issue_description'] ?? ''}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.textSecondary)),
                               isThreeLine: true,
@@ -209,8 +210,8 @@ class DeviceDetailsScreen extends ConsumerWidget {
           SizedBox(
               width: 140,
               child: Text(label,
-                  style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 13))),
+                  style:
+                      TextStyle(color: AppColors.textSecondary, fontSize: 13))),
           Expanded(
               child: Text((value == null || value.isEmpty) ? '-' : value,
                   style: const TextStyle(
@@ -274,7 +275,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text('Scan to view device info',
+              Text('Scan to view device info',
                   style:
                       TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               const SizedBox(height: 12),

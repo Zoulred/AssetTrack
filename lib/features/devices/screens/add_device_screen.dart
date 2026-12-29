@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:it_assettrack/features/devices/screens/device_list_screen.dart';
+import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/device.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
@@ -41,6 +42,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
   String? _existingImageUrl;
   bool _loading = false;
   bool _initialized = false;
+  bool _accessDenied = false;
 
   final _categories = [
     'Desktop Computer',
@@ -73,7 +75,11 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
 
   Future<void> _loadExisting() async {
     final d = await ref.read(deviceServiceProvider).getById(widget.deviceId!);
-    if (d == null || !mounted) return;
+    if (!mounted) return;
+    if (d == null || d.createdBy != SupabaseService.currentUser?.id) {
+      setState(() => _accessDenied = true);
+      return;
+    }
     setState(() {
       _name.text = d.deviceName;
       _assetId.text = d.assetId;
@@ -221,6 +227,17 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.deviceId != null;
+    if (isEdit && _accessDenied) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Edit Device')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('You do not have permission to edit this device.'),
+          ),
+        ),
+      );
+    }
     if (isEdit && !_initialized) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -269,11 +286,11 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
                     onPressed: _loading ? null : () => context.pop(),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 52),
-                      side: const BorderSide(color: AppColors.textSecondary),
+                      side: BorderSide(color: AppColors.textSecondary),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Cancel',
+                    child: Text('Cancel',
                         style: TextStyle(color: AppColors.textSecondary)),
                   ),
                 ),
@@ -382,7 +399,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
               : _existingImageUrl != null
                   ? Image.network(_existingImageUrl!,
                       fit: BoxFit.cover, width: double.infinity)
-                  : const Column(
+                  : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.add_photo_alternate_outlined,

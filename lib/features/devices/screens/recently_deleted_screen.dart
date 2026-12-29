@@ -31,7 +31,7 @@ class RecentlyDeletedScreen extends ConsumerWidget {
           ),
           data: (devices) => devices.isEmpty
               ? ListView(
-                  children: const [
+                  children: [
                     SizedBox(height: 180),
                     Icon(Icons.delete_outline_rounded,
                         size: 56, color: AppColors.textSecondary),
@@ -45,7 +45,7 @@ class RecentlyDeletedScreen extends ConsumerWidget {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(bottom: 12),
                       child: Text(
                         'Deleted devices are permanently removed after 3 days.',

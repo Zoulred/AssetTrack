@@ -169,8 +169,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 Text(
                   '${DateFormat('MMM dd, yyyy').format(_from!)}'
                   '${_to != null ? ' - ${DateFormat('MMM dd, yyyy').format(_to!)}' : ''}',
-                  style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 12),
+                  style:
+                      TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -241,7 +241,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             style: const TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold)),
                         Text(c[0] as String,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 11, color: AppColors.textSecondary)),
                       ],
                     ),
@@ -331,8 +331,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                     label.length > 8 ? '${label.substring(0, 8)}…' : label,
-                    style: const TextStyle(
-                        fontSize: 9, color: AppColors.textSecondary),
+                    style:
+                        TextStyle(fontSize: 9, color: AppColors.textSecondary),
                     textAlign: TextAlign.center),
               );
             },
@@ -359,7 +359,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Widget _maintSummary(ReportData d) {
     if (d.maintenanceSummary.isEmpty) {
-      return const Text('No maintenance records in range',
+      return Text('No maintenance records in range',
           style: TextStyle(color: AppColors.textSecondary));
     }
     return Column(
@@ -384,7 +384,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Widget _maintTable(ReportData d) {
     if (d.maintenanceRecords.isEmpty) {
-      return const Text('No records',
+      return Text('No records',
           style: TextStyle(color: AppColors.textSecondary));
     }
     return Column(
@@ -400,7 +400,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       '${r['device_name'] ?? '-'} • ${r['maintenance_type']}',
                       style: const TextStyle(fontSize: 13)),
                   subtitle: Text('${r['maintenance_date']} • ${r['status']}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 11, color: AppColors.textSecondary)),
                 ),
               ))

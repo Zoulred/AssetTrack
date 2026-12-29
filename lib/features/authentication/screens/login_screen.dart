@@ -198,7 +198,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     _isSignUp
                         ? 'Register to start managing assets'
                         : 'Sign in to continue',
-                    style: const TextStyle(color: AppColors.textSecondary)),
+                    style: TextStyle(color: AppColors.textSecondary)),
                 const SizedBox(height: 32),
                 if (_isSignUp) ...[
                   TextFormField(

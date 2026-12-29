@@ -95,7 +95,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                       ),
                       const SizedBox(height: 28),
-                      const Text(
+                      Text(
                         'Assetttracker',
                         style: TextStyle(
                           fontSize: 28,
@@ -104,7 +104,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Smart Device Inventory Management System',
                         style: TextStyle(
                           fontSize: 13,

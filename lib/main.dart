@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/constants/app_constants.dart';
+import 'core/services/app_settings.dart';
 import 'core/services/connectivity_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/offline_connection_screen.dart';
@@ -41,7 +42,7 @@ Future<void> main() async {
     url: supabaseUrl,
     publishableKey: supabaseAnonKey,
   );
-  runApp(const ProviderScope(child: ITAssetTrackApp()));
+  await _runConfiguredApp();
 }
 
 class _OfflineApp extends StatefulWidget {
@@ -66,7 +67,8 @@ class _OfflineAppState extends State<_OfflineApp> {
         publishableKey: supabaseAnonKey,
       );
       if (!mounted) return;
-      runApp(const ProviderScope(child: ITAssetTrackApp()));
+      await _runConfiguredApp();
+      if (!mounted) return;
       return;
     }
     setState(() => _checking = false);
@@ -83,6 +85,20 @@ class _OfflineAppState extends State<_OfflineApp> {
       ),
     );
   }
+}
+
+Future<void> _runConfiguredApp() async {
+  final settings = await AppSettings.load();
+  runApp(
+    ProviderScope(
+      overrides: [
+        appSettingsProvider.overrideWith(
+          (ref) => AppSettingsController(settings),
+        ),
+      ],
+      child: const ITAssetTrackApp(),
+    ),
+  );
 }
 
 class _SupabaseConfigurationApp extends StatelessWidget {
