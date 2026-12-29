@@ -223,6 +223,7 @@ class EmployeeDashboardScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: Icon(icon, color: AppColors.accentCyan),
         title: Text(title),

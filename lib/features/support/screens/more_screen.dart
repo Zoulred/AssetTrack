@@ -37,6 +37,7 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: items
             .map((item) => Card(
+                  margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     leading: Icon(item.icon, color: AppColors.accentCyan),
                     title: Text(item.title),
