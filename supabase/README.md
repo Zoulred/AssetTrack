@@ -33,7 +33,8 @@ applying it. Apply these files in timestamp order:
    Employees access devices assigned to them.
 6. `migrations/20261230010000_fix_employee_request_workflow_guard.sql` fixes
    the request trigger for the different device-request and maintenance-request
-   row schemas. Apply it if the role migration has already been run.
+   row schemas. Run it after the role migration; if that migration was already
+   applied, this is the only migration needed for this fix.
 
 The final migration creates the support-workflow tables. It assumes the
 existing core tables and their relevant foreign-key columns are present. It
