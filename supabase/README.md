@@ -35,6 +35,9 @@ applying it. Apply these files in timestamp order:
    the request trigger for the different device-request and maintenance-request
    row schemas. Run it after the role migration; if that migration was already
    applied, this is the only migration needed for this fix.
+7. `migrations/20261230020000_secure_ticket_reply_rpc.sql` enables secure ticket
+   replies for Admins and ticket-owning Employees. Run it after the role
+   migration.
 
 The final migration creates the support-workflow tables. It assumes the
 existing core tables and their relevant foreign-key columns are present. It

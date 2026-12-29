@@ -56,9 +56,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     final location = GoRouterState.of(context).matchedLocation;
     return Scaffold(
       body: widget.child,
-      bottomNavigationBar: location.startsWith('/reports')
-          ? null
-          : AppBottomNavigation(location: location),
+      bottomNavigationBar: AppBottomNavigation(location: location),
     );
   }
 }

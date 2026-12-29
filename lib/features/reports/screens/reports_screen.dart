@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../shared/widgets/app_bottom_navigation.dart';
 import '../services/report_service.dart';
 import '../services/pdf_service.dart';
 
@@ -118,7 +117,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           : _data == null
               ? const Center(child: Text('No data'))
               : _body(),
-      bottomNavigationBar: const AppBottomNavigation(location: '/reports'),
     );
   }
 

@@ -458,6 +458,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
   final _message = TextEditingController();
   bool _internal = false;
   bool _sending = false;
+  String? _sendError;
   XFile? _attachment;
   late Future<List<Map<String, dynamic>>> _updates;
 
@@ -592,8 +593,22 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
               controller: _message,
               minLines: 2,
               maxLines: 4,
+              onChanged: (_) {
+                if (_sendError != null) setState(() => _sendError = null);
+              },
               decoration: const InputDecoration(labelText: 'Add a response'),
             ),
+            if (_sendError != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    _sendError!,
+                    style: TextStyle(color: AppColors.danger),
+                  ),
+                ),
+              ),
             OutlinedButton.icon(
               onPressed: _sending ? null : _pickAttachment,
               icon: const Icon(Icons.attach_file_rounded),
@@ -626,7 +641,9 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Send'),
+              : Text(widget.adminMode && _internal
+                  ? 'Add private note'
+                  : 'Send response'),
         ),
       ],
     );
@@ -643,7 +660,10 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
 
   Future<void> _send() async {
     final message = _message.text.trim();
-    if (message.isEmpty && _attachment == null) return;
+    if (message.isEmpty && _attachment == null) {
+      setState(() => _sendError = 'Enter a response or attach an image.');
+      return;
+    }
     setState(() => _sending = true);
     try {
       final service = ref.read(supportServiceProvider);
@@ -665,15 +685,13 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
       _message.clear();
       _attachment = null;
       _internal = false;
+      _sendError = null;
       _reload();
       if (mounted) setState(() {});
       ref.invalidate(ticketsProvider);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not send update: $error'),
-          backgroundColor: AppColors.danger,
-        ));
+        setState(() => _sendError = 'Could not send response: $error');
       }
     } finally {
       if (mounted) setState(() => _sending = false);

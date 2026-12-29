@@ -117,13 +117,15 @@ class SupportService {
     bool internal = false,
     String? attachmentUrl,
   }) async {
-    await _db.from('ticket_updates').insert({
-      'ticket_id': ticketId,
-      'user_id': _userId,
-      'message': message,
-      'is_internal': internal,
-      if (attachmentUrl != null) 'attachment_url': attachmentUrl,
-    });
+    await _db.rpc(
+      'inventra_add_ticket_update',
+      params: {
+        'p_ticket_id': ticketId,
+        'p_message': message,
+        'p_is_internal': internal,
+        'p_attachment_url': attachmentUrl,
+      },
+    );
   }
 
   Future<List<Map<String, dynamic>>> getDeviceRequests() async {
