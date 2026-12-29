@@ -28,7 +28,7 @@ applying it. Apply these files in timestamp order:
    applies the prior device-creator rule.
 5. `migrations/20261229220000_role_based_it_support.sql` installs the current
    Admin/Employee roles, workflows, policies, triggers, RPCs, and private
-   support-attachment bucket. This final migration replaces the old
+   support-attachment bucket. This role migration replaces the old
    creator-only device access policy: active Admins manage the inventory, and
    Employees access devices assigned to them.
 6. `migrations/20261230010000_fix_employee_request_workflow_guard.sql` fixes
@@ -37,9 +37,9 @@ applying it. Apply these files in timestamp order:
    applied, this is the only migration needed for this fix.
 7. `migrations/20261230020000_secure_ticket_reply_rpc.sql` enables secure ticket
    replies for Admins and ticket-owning Employees. Run it after the role
-   migration.
+   migration and request-trigger fix.
 
-The final migration creates the support-workflow tables. It assumes the
+The role migration creates the support-workflow tables. It assumes the
 existing core tables and their relevant foreign-key columns are present. It
 does not create or populate your core inventory schema.
 
