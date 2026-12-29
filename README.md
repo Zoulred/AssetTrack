@@ -1,63 +1,75 @@
 # Inventra
 
-Inventra is a Flutter app for managing an organization's IT equipment in one
-shared inventory. Use it to register devices, see their assignment and
-condition, record maintenance, scan asset QR codes, and prepare inventory
-reports. The app uses Supabase for accounts, data, and device images.
+Inventra is a Flutter app for an organization's IT asset inventory and support
+operations. It gives Admins organization-wide tools to manage employees,
+devices, assignments, maintenance, reports, and support requests. Employees can
+view devices assigned to them, report IT issues, request equipment or
+maintenance, and track responses. Supabase provides authentication, database
+access, row-level security, notifications, and private image storage.
 
 ## What you can do
 
-- **Sign in and manage an account:** Create an account, sign in, reset a
-  password, and update profile details from Profile & Settings. A saved session
-  stays signed in between app launches until you sign out or the session
-  expires.
-- **See the dashboard:** Review device totals and status counts, recently added
-  devices, recent maintenance, and shortcuts to common actions.
-- **Manage the device inventory:** Browse, search, and filter active devices;
-  open a device to see its details, assignment, timeline, and maintenance
-  history. Add devices with asset ID, category, specifications, assignment,
-  dates, condition, status, and an optional photo.
-- **Scan QR codes:** Scan a device's QR code to look up its inventory record.
-  The device details view also provides a QR code to scan.
-- **Track maintenance:** Add maintenance or repair records for devices and
-  review their dates, type, status, technician, and issue details.
-- **Review and export reports:** Explore device status and category summaries,
-  filter report data by date range, and export or print a PDF.
-- **Restore recently deleted devices:** Find devices you deleted and restore
-  them during the retention period.
-- **Personalize the app:** Change the theme, notification preference, profile,
-  or password in Profile & Settings.
+- **Accounts and sign-in:** Register, sign in, reset a password, and update
+  profile details. New accounts are Employees by default. A saved session is
+  restored on launch after the splash screen; sign out to end the session.
+- **Admin dashboard:** Review inventory and support metrics, new devices,
+  maintenance, and recent activity.
+- **Employee management:** View employee profiles, assigned devices, and ticket
+  history; promote or demote users and activate or deactivate accounts.
+- **Device inventory:** Add and update device records, assign or return devices,
+  track assignment history, scan QR codes, and view device and maintenance
+  details. Device photos are stored privately.
+- **Support tickets:** Employees can submit tickets about hardware, software,
+  network, access, or other issues, attach an image, and follow responses.
+  Admins can prioritize, assign, update, and resolve tickets, and add private
+  internal notes.
+- **Equipment and maintenance requests:** Employees can request a device or
+  maintenance for an assigned device. Admins can review requests, schedule work,
+  and fulfill approved device requests.
+- **Notifications and activity:** Users receive notifications about relevant
+  ticket, request, and assignment changes. Admins can inspect the activity log.
+- **Reports and preferences:** Review inventory reports, export or print PDFs,
+  and manage profile, theme, notification preferences, and password.
+- **Recently deleted devices:** Admins can move devices to Recently Deleted and
+  restore them during the 3-day retention window. Expired records are purged.
 
-## Device access rules
+## Roles and access rules
 
-- Signed-in users can view active inventory devices.
-- Only the user who created a device can edit it, move it to Recently Deleted,
-  or restore it. Other users won't see edit or delete actions for that device.
-- Deleting a device moves it to the creator's Recently Deleted list. It is
-  permanently removed after 3 days and cannot be restored after that.
-- Device ownership is checked by the app and enforced by Supabase policies.
-  Apply the repository's migrations to enable the same rules in your project.
-- Sign out from Profile & Settings when you are finished on a shared device.
+- **Admins** manage all devices, inventory assignments, maintenance, requests,
+  support tickets, and employee accounts. They can view system activity.
+- **Employees** can view only their assigned active devices and related
+  maintenance history. They can submit support/device/maintenance requests and
+  view their own requests and tickets.
+- Every new sign-up is assigned the Employee role. Only an active Admin can
+  promote or demote accounts or deactivate/reactivate them. The last active
+  Admin cannot be demoted or deactivated.
+- The app checks role-based access for navigation and actions, and Supabase
+  RLS, database triggers, and protected RPCs enforce it on the server. Apply
+  all migrations before using the app; hiding a UI action alone is not a
+  security control.
+- Sign out from Profile & Settings when finished on a shared device.
 
 ## Using Inventra
 
 1. Launch the app. The Inventra splash screen appears at startup. If you have
    an active session, the app continues to the dashboard; otherwise, sign in
    or create an account.
-2. From the dashboard, use the navigation bar to open Devices, Maintenance,
-   Reports, or Profile. Dashboard shortcuts can take you directly to common
-   tasks.
-3. In Devices, search or filter the inventory, then select a device to inspect
-   it. Use **Add Device** to register a device. You can edit or delete only
-   devices you created.
-4. Open a device and choose **Add Maintenance**, or go to Maintenance to create
-   a record and review the maintenance list.
-5. Choose **Scan QR** from the dashboard or navigation to scan a device label.
-   Allow camera access when prompted.
-6. Open Reports to review summaries, set a date range, and export or print a
-   PDF.
-7. Open Profile & Settings to change preferences, manage your account, or
-   sign out.
+2. The first Admin must be bootstrapped manually in Supabase after applying the
+   migrations; see [Supabase setup](./supabase/README.md). Subsequent account
+   roles are managed in the Admin **Employees** screen.
+3. Admins use **Devices** to register equipment and assign it to an active
+   Employee. Device details show its assignment history, QR code, and
+   maintenance history.
+4. Employees use **My Devices** to view assigned equipment. Use **Report an
+   Issue** to create a ticket, or **Requests** to ask for equipment or
+   maintenance. Open a ticket or request later to track its status.
+5. Admins review new tickets and requests from their dashboard/navigation,
+   respond or add a private note, schedule maintenance, and fulfill approved
+   device requests.
+6. Use **Scan QR** to look up a device label. Allow camera access when prompted.
+   Admins can open **Reports** to filter inventory summaries and export or
+   print a PDF.
+7. Open Profile & Settings to update profile/preferences or sign out.
 
 Inventra needs a network connection to reach Supabase. If the service cannot
 be reached, the app shows a connection screen with a retry option.
@@ -65,8 +77,8 @@ be reached, the app shows a connection screen with a retry option.
 ## Requirements
 
 - Flutter SDK and Dart SDK compatible with the versions in `pubspec.yaml`
-- A Supabase project with the required database tables and row-level security
-  policies
+- A Supabase project with the base `profiles`, `devices`, and
+  `maintenance_records` tables and authentication enabled
 - A `device-images` Supabase Storage bucket for device photos
 - An Android device or emulator for Android builds
 
@@ -80,10 +92,9 @@ commit it.
 Never put a Supabase secret or service-role key in the Flutter app. If a
 secret key was previously committed, rotate it in the Supabase dashboard.
 
-Create the required database tables and row-level security policies, create
-the `device-images` storage bucket, and apply the SQL migrations in
-`supabase/migrations/`. See [Supabase setup](./supabase/README.md) for notes
-about the migrations and bucket.
+Apply the SQL migrations in `supabase/migrations/` in order, then bootstrap the
+first Admin. See [Supabase setup](./supabase/README.md) for prerequisites,
+migration order, and bootstrap instructions.
 
 ## Run the app
 
@@ -118,8 +129,8 @@ flutter test
 ## Project structure
 
 - `lib/core/` — app configuration, routing, services, theme, and shared core
-- `lib/features/` — authentication, dashboard, devices, maintenance, QR
-  scanner, reports, and profile
+- `lib/features/` — authentication, role-aware dashboards, devices,
+  maintenance, support, QR scanner, reports, and profile
 - `lib/shared/` — shared models and widgets
 - `assets/images/` — app icon and image assets
 - `supabase/` — database migrations and setup notes
