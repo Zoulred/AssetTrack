@@ -68,7 +68,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       } else {
         await prefs.setBool('remember', false);
       }
-      if (mounted) context.go('/dashboard');
+      if (mounted) {
+        final profile = await auth.getCurrentProfile();
+        if (mounted) {
+          context.go(profile.isAdmin ? '/dashboard' : '/employee');
+        }
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -184,7 +189,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Image.asset(
                         'assets/images/Icon.png',
                         fit: BoxFit.cover,
-                        semanticLabel: 'Assetttracker',
+                        semanticLabel: 'Inventra',
                       ),
                     ),
                   ),

@@ -18,6 +18,30 @@ class DeviceService {
     return (data as List).map((e) => Device.fromJson(e)).toList();
   }
 
+  Future<List<Device>> getAssignedToMe() async {
+    final userId = SupabaseService.currentUser?.id;
+    if (userId == null) {
+      throw StateError('Sign in to view your assigned devices.');
+    }
+    final data = await _db
+        .from('devices')
+        .select()
+        .eq('assigned_to', userId)
+        .isFilter('deleted_at', null)
+        .order('created_at', ascending: false);
+    return (data as List).map((e) => Device.fromJson(e)).toList();
+  }
+
+  Future<List<Device>> getUnassignedDevices() async {
+    final data = await _db
+        .from('devices')
+        .select()
+        .isFilter('assigned_to', null)
+        .isFilter('deleted_at', null)
+        .order('created_at', ascending: false);
+    return (data as List).map((e) => Device.fromJson(e)).toList();
+  }
+
   Future<Device?> getById(String id) async {
     final data = await _db
         .from('devices')
@@ -75,16 +99,17 @@ class DeviceService {
           bytes,
           fileOptions: const FileOptions(upsert: true),
         );
-    return _db.storage.from('device-images').getPublicUrl(path);
+    return path;
   }
 
   Future<Uint8List?> downloadImage(String imageUrl) async {
     final uri = Uri.tryParse(imageUrl);
-    if (uri == null) return null;
-    final segments = uri.pathSegments;
+    final segments = uri?.pathSegments ?? const <String>[];
     final bucketIndex = segments.indexOf('device-images');
-    if (bucketIndex < 0 || bucketIndex == segments.length - 1) return null;
-    final path = segments.skip(bucketIndex + 1).join('/');
+    final path = bucketIndex >= 0 && bucketIndex < segments.length - 1
+        ? segments.skip(bucketIndex + 1).join('/')
+        : imageUrl;
+    if (path.isEmpty) return null;
     return _db.storage.from('device-images').download(path);
   }
 
@@ -110,7 +135,6 @@ class DeviceService {
         .from('devices')
         .update(fields)
         .eq('id', id)
-        .eq('created_by', userId)
         .isFilter('deleted_at', null)
         .select()
         .single();
@@ -126,7 +150,6 @@ class DeviceService {
         .from('devices')
         .update({'deleted_at': DateTime.now().toUtc().toIso8601String()})
         .eq('id', id)
-        .eq('created_by', userId)
         .isFilter('deleted_at', null)
         .select('id')
         .single();
@@ -140,7 +163,6 @@ class DeviceService {
     final data = await _db
         .from('devices')
         .select()
-        .eq('created_by', userId)
         .not('deleted_at', 'is', null)
         .order('deleted_at', ascending: false);
     return (data as List).map((e) => Device.fromJson(e)).toList();
@@ -155,18 +177,25 @@ class DeviceService {
         .from('devices')
         .update({'deleted_at': null})
         .eq('id', id)
-        .eq('created_by', userId)
         .not('deleted_at', 'is', null)
         .select('id')
         .single();
   }
 
   Future<Map<String, int>> getStats() async {
-    final data =
-        await _db.from('devices').select('status').isFilter('deleted_at', null);
-    int total = 0, active = 0, maintenance = 0, inactive = 0, disposed = 0;
+    final data = await _db
+        .from('devices')
+        .select('status, assigned_to')
+        .isFilter('deleted_at', null);
+    int total = 0,
+        active = 0,
+        maintenance = 0,
+        inactive = 0,
+        disposed = 0,
+        assigned = 0;
     for (final r in (data as List)) {
       total++;
+      if (r['assigned_to'] != null) assigned++;
       switch (r['status']) {
         case 'Active':
           active++;
@@ -187,7 +216,9 @@ class DeviceService {
       'active': active,
       'maintenance': maintenance,
       'inactive': inactive,
-      'disposed': disposed
+      'disposed': disposed,
+      'assigned': assigned,
+      'available': total - assigned,
     };
   }
 
@@ -199,5 +230,38 @@ class DeviceService {
         .order('created_at', ascending: false)
         .limit(limit);
     return (data as List).map((e) => Device.fromJson(e)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> getAssignmentHistory(
+      String deviceId) async {
+    final data = await _db
+        .from('device_assignments')
+        .select(
+            '*, employee:profiles!device_assignments_employee_id_fkey(full_name, email)')
+        .eq('device_id', deviceId)
+        .order('assigned_at', ascending: false);
+    return (data as List).map((row) => Map<String, dynamic>.from(row)).toList();
+  }
+
+  Future<void> assignToEmployee(
+    String deviceId,
+    String employeeId, {
+    String? notes,
+  }) async {
+    await _db.rpc(
+      'inventra_admin_assign_device',
+      params: {
+        'p_device_id': deviceId,
+        'p_employee_id': employeeId,
+        'p_notes': notes,
+      },
+    );
+  }
+
+  Future<void> unassign(String deviceId) async {
+    await _db.rpc(
+      'inventra_admin_unassign_device',
+      params: {'p_device_id': deviceId},
+    );
   }
 }

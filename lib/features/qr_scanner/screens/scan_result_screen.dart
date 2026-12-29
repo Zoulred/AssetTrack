@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/device.dart';
+import '../../../shared/widgets/device_image.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 
 /// Looks up a device by QR / asset code. Never throws — returns null on failure.
@@ -99,15 +100,7 @@ class _DeviceFoundView extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: device.imageUrl != null
-              ? Image.network(
-                  device.imageUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
-                    Icons.devices_rounded,
-                    size: 64,
-                    color: AppColors.accentCyan,
-                  ),
-                )
+              ? DeviceImage(imagePath: device.imageUrl!, fallbackSize: 64)
               : const Icon(
                   Icons.devices_rounded,
                   size: 64,

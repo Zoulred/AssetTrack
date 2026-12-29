@@ -8,6 +8,7 @@ import 'package:it_assettrack/features/devices/screens/device_list_screen.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/device.dart';
+import '../../../shared/widgets/device_image.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 
 class AddDeviceScreen extends ConsumerStatefulWidget {
@@ -76,7 +77,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
   Future<void> _loadExisting() async {
     final d = await ref.read(deviceServiceProvider).getById(widget.deviceId!);
     if (!mounted) return;
-    if (d == null || d.createdBy != SupabaseService.currentUser?.id) {
+    if (d == null || SupabaseService.currentRole != 'admin') {
       setState(() => _accessDenied = true);
       return;
     }
@@ -233,7 +234,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
         body: const Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text('You do not have permission to edit this device.'),
+            child: Text('Only an Admin can edit company devices.'),
           ),
         ),
       );
@@ -397,8 +398,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
               ? Image.file(_imageFile!,
                   fit: BoxFit.cover, width: double.infinity)
               : _existingImageUrl != null
-                  ? Image.network(_existingImageUrl!,
-                      fit: BoxFit.cover, width: double.infinity)
+                  ? DeviceImage(imagePath: _existingImageUrl!)
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

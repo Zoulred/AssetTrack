@@ -49,7 +49,7 @@ class ProfileScreen extends ConsumerWidget {
                   'User';
               final email =
                   SupabaseService.currentUser?.email ?? p?['email'] ?? '';
-              final role = p?['role'] ?? 'technician';
+              final role = p?['role'] ?? 'employee';
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -113,7 +113,7 @@ class ProfileScreen extends ConsumerWidget {
           _item(Icons.brightness_6_rounded, 'Dark / Light Theme',
               () => _changeTheme(context, ref)),
           _section('Information'),
-          _item(Icons.info_outline_rounded, 'About Assetttracker',
+          _item(Icons.info_outline_rounded, 'About Inventra',
               () => _about(context)),
           _item(Icons.help_outline_rounded, 'Help and Support',
               () => _help(context)),
@@ -359,9 +359,9 @@ class ProfileScreen extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.cardBg,
-        title: const Text('About Assetttracker'),
+        title: const Text('About Inventra'),
         content: const Text(
-          'Assetttracker v1.0.2\n\n'
+          'Inventra v1.0.2\n\n'
           'Smart Device Inventory Management System\n\n'
           'Designed for IT Specialists, Technicians, and Administrators '
           'to manage organizational IT equipment efficiently.',
@@ -408,7 +408,7 @@ class ProfileScreen extends ConsumerWidget {
         title: const Text('Privacy Policy'),
         content: const SingleChildScrollView(
           child: Text(
-            'Assetttracker stores inventory and maintenance data securely '
+            'Inventra stores inventory and maintenance data securely '
             'in Supabase. Only authenticated users can access device records. '
             'Personal information is limited to assigned employee names, '
             'departments, and locations necessary for asset tracking. '

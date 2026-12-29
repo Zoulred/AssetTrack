@@ -6,8 +6,10 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../shared/models/device.dart';
+import '../../../shared/widgets/device_image.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 import 'device_list_screen.dart';
+import '../../support/providers/support_providers.dart';
 
 final deviceDetailsProvider =
     FutureProvider.family<Device?, String>((ref, id) async {
@@ -19,6 +21,11 @@ final deviceMaintenanceProvider =
   (ref, deviceId) async {
     return ref.watch(maintenanceServiceProvider).getByDevice(deviceId);
   },
+);
+final deviceAssignmentHistoryProvider =
+    FutureProvider.family<List<Map<String, dynamic>>, String>(
+  (ref, deviceId) =>
+      ref.watch(deviceServiceProvider).getAssignmentHistory(deviceId),
 );
 
 class DeviceDetailsScreen extends ConsumerWidget {
@@ -33,7 +40,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Device Details'),
         actions: [
-          if (async.asData?.value?.createdBy == SupabaseService.currentUser?.id)
+          if (SupabaseService.currentRole == 'admin')
             IconButton(
               icon: const Icon(Icons.edit_rounded),
               onPressed: () async {
@@ -41,7 +48,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
                 ref.invalidate(deviceDetailsProvider(deviceId));
               },
             ),
-          if (async.asData?.value?.createdBy == SupabaseService.currentUser?.id)
+          if (SupabaseService.currentRole == 'admin')
             IconButton(
               icon: const Icon(Icons.delete_rounded, color: AppColors.danger),
               onPressed: () => _confirmDelete(context, ref),
@@ -77,13 +84,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: d.imageUrl != null
-              ? Image.network(d.imageUrl!,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  errorBuilder: (_, __, ___) => const Icon(
-                      Icons.devices_rounded,
-                      size: 64,
-                      color: AppColors.accentCyan))
+              ? DeviceImage(imagePath: d.imageUrl!, fallbackSize: 64)
               : const Icon(Icons.devices_rounded,
                   size: 64, color: AppColors.accentCyan),
         ),
@@ -119,14 +120,29 @@ class DeviceDetailsScreen extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: () =>
-                    context.push('/maintenance/add?deviceId=${d.id}'),
+                onPressed: SupabaseService.currentRole == 'admin'
+                    ? () => context.push('/maintenance/add?deviceId=${d.id}')
+                    : () => context.push('/employee/requests?new=maintenance'),
                 icon: const Icon(Icons.build_rounded),
-                label: const Text('Add Maintenance'),
+                label: Text(SupabaseService.currentRole == 'admin'
+                    ? 'Add Maintenance'
+                    : 'Request Maintenance'),
               ),
             ),
           ],
         ),
+        if (SupabaseService.currentRole == 'admin') ...[
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _manageAssignment(context, ref, d),
+              icon: const Icon(Icons.assignment_ind_outlined),
+              label: Text(
+                  d.assignedTo == null ? 'Assign Device' : 'Reassign Device'),
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
 
         _section('Device Information'),
@@ -143,6 +159,40 @@ class DeviceDetailsScreen extends ConsumerWidget {
         _infoRow('Assigned Employee', d.assignedEmployee),
         _infoRow('Department', d.department),
         _infoRow('Office Location', d.location),
+        if (SupabaseService.currentRole == 'admin') ...[
+          _section('Assignment History'),
+          ref.watch(deviceAssignmentHistoryProvider(d.id)).when(
+                loading: () => const Center(
+                    child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: CircularProgressIndicator())),
+                error: (error, _) =>
+                    Text('Could not load assignment history: $error'),
+                data: (assignments) => assignments.isEmpty
+                    ? Text('No assignment history',
+                        style: TextStyle(color: AppColors.textSecondary))
+                    : Column(
+                        children: assignments.map((assignment) {
+                          final employee = assignment['employee'];
+                          final name = employee is Map
+                              ? employee['full_name']?.toString() ?? 'Employee'
+                              : 'Employee';
+                          final assignedAt = DateTime.tryParse(
+                              assignment['assigned_at']?.toString() ?? '');
+                          final returnedAt = DateTime.tryParse(
+                              assignment['returned_at']?.toString() ?? '');
+                          return ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(name),
+                            subtitle: Text(
+                              'Assigned ${assignedAt == null ? '-' : DateFormat.yMMMd().format(assignedAt.toLocal())}'
+                              '${returnedAt == null ? ' · Current' : ' · Returned ${DateFormat.yMMMd().format(returnedAt.toLocal())}'}',
+                            ),
+                          );
+                        }).toList(),
+                      ),
+              ),
+        ],
 
         _section('Timeline'),
         _infoRow(
@@ -190,6 +240,70 @@ class DeviceDetailsScreen extends ConsumerWidget {
         const SizedBox(height: 40),
       ],
     );
+  }
+
+  Future<void> _manageAssignment(
+    BuildContext context,
+    WidgetRef ref,
+    Device device,
+  ) async {
+    try {
+      final employees = await ref.read(supportServiceProvider).getEmployees();
+      if (!context.mounted) return;
+      final eligible = employees
+          .where((employee) =>
+              employee['role'] == 'employee' && employee['is_active'] == true)
+          .toList();
+      final employeeId = await showDialog<String>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: const Text('Assign device to an employee'),
+          children: [
+            if (device.assignedTo != null)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, ''),
+                child: const Text('Unassign current employee'),
+              ),
+            ...eligible.map((employee) => SimpleDialogOption(
+                  onPressed: () => Navigator.pop(
+                    context,
+                    employee['id'] as String,
+                  ),
+                  child: Text(
+                    '${employee['full_name']} · ${employee['email']}',
+                  ),
+                )),
+            if (eligible.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('No active Employee accounts are available.'),
+              ),
+          ],
+        ),
+      );
+      if (employeeId == null) return;
+      if (employeeId.isEmpty) {
+        await ref.read(deviceServiceProvider).unassign(device.id);
+      } else {
+        await ref.read(deviceServiceProvider).assignToEmployee(
+              device.id,
+              employeeId,
+            );
+      }
+      ref.invalidate(deviceDetailsProvider(device.id));
+      ref.invalidate(deviceAssignmentHistoryProvider(device.id));
+      ref.invalidate(deviceListProvider);
+      ref.invalidate(assignedDevicesProvider);
+      ref.invalidate(employeesProvider);
+      ref.invalidate(notificationsProvider);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Could not update device assignment: $error'),
+          backgroundColor: AppColors.danger,
+        ));
+      }
+    }
   }
 
   Widget _section(String t) => Padding(

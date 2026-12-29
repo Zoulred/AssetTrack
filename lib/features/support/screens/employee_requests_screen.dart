@@ -1,0 +1,399 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
+import '../providers/support_providers.dart';
+
+class EmployeeRequestsScreen extends ConsumerStatefulWidget {
+  const EmployeeRequestsScreen({super.key, this.initialRequestType});
+
+  final String? initialRequestType;
+
+  @override
+  ConsumerState<EmployeeRequestsScreen> createState() =>
+      _EmployeeRequestsScreenState();
+}
+
+class _EmployeeRequestsScreenState
+    extends ConsumerState<EmployeeRequestsScreen> {
+  bool _initialDialogShown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialDialogShown &&
+        (widget.initialRequestType == 'device' ||
+            widget.initialRequestType == 'maintenance')) {
+      _initialDialogShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showForm(widget.initialRequestType!);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deviceRequests = ref.watch(deviceRequestsProvider);
+    final maintenanceRequests = ref.watch(maintenanceRequestsProvider);
+    return Scaffold(
+      backgroundColor: AppColors.primaryBg,
+      appBar: AppBar(
+        title: const Text('My Requests'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'New request',
+            icon: const Icon(Icons.add_rounded),
+            onSelected: _showForm,
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'device', child: Text('Request a device')),
+              PopupMenuItem(
+                  value: 'maintenance', child: Text('Request maintenance')),
+            ],
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(deviceRequestsProvider);
+          ref.invalidate(maintenanceRequestsProvider);
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'Device requests',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            deviceRequests.when(
+              loading: () => const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator())),
+              error: (error, _) => Text(
+                'Could not load device requests: $error',
+                style: TextStyle(color: AppColors.danger),
+              ),
+              data: (items) {
+                final mine = items;
+                return mine.isEmpty
+                    ? _empty('No device requests yet.')
+                    : Column(
+                        children: mine
+                            .map((request) => _requestCard(
+                                  title: request['device_type']?.toString() ??
+                                      'Device request',
+                                  subtitle:
+                                      '${request['requested_category']} · ${request['status']}\n${request['reason']}',
+                                  status: request['status']?.toString() ??
+                                      'pending',
+                                  reviewNotes:
+                                      request['review_notes']?.toString(),
+                                  onCancel: request['status'] == 'pending'
+                                      ? () => _cancelDevice(
+                                            request['id'] as String,
+                                          )
+                                      : null,
+                                ))
+                            .toList(),
+                      );
+              },
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Maintenance requests',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            maintenanceRequests.when(
+              loading: () => const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator())),
+              error: (error, _) => Text(
+                'Could not load maintenance requests: $error',
+                style: TextStyle(color: AppColors.danger),
+              ),
+              data: (items) => items.isEmpty
+                  ? _empty('No maintenance requests yet.')
+                  : Column(
+                      children: items.map((request) {
+                        final device = request['devices'];
+                        final deviceLabel = device is Map
+                            ? '${device['asset_id']} · ${device['device_name']}'
+                            : 'Assigned device';
+                        return _requestCard(
+                          title:
+                              '${request['maintenance_type']} · $deviceLabel',
+                          subtitle:
+                              '${request['status']}\n${request['description']}',
+                          status: request['status']?.toString() ?? 'pending',
+                          reviewNotes: request['review_notes']?.toString(),
+                          onCancel: request['status'] == 'pending'
+                              ? () => _cancelMaintenance(
+                                    request['id'] as String,
+                                  )
+                              : null,
+                        );
+                      }).toList(),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _empty(String message) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(message, style: TextStyle(color: AppColors.textSecondary)),
+      );
+
+  Widget _requestCard({
+    required String title,
+    required String subtitle,
+    required String status,
+    String? reviewNotes,
+    VoidCallback? onCancel,
+  }) {
+    return Card(
+      child: ListTile(
+        title: Text(title),
+        subtitle: Text(
+          '$subtitle${reviewNotes == null || reviewNotes.isEmpty ? '' : '\nReview: $reviewNotes'}',
+        ),
+        isThreeLine: true,
+        trailing: onCancel == null
+            ? Chip(label: Text(status))
+            : PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'cancel') onCancel();
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'cancel', child: Text('Cancel request')),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Future<void> _showForm(String type) async {
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (_) => _RequestFormDialog(type: type),
+    );
+    if (created == true) {
+      ref.invalidate(deviceRequestsProvider);
+      ref.invalidate(maintenanceRequestsProvider);
+    }
+  }
+
+  Future<void> _cancelDevice(String id) async {
+    try {
+      await ref.read(supportServiceProvider).cancelDeviceRequest(id);
+      ref.invalidate(deviceRequestsProvider);
+    } catch (error) {
+      _showError('Could not cancel request: $error');
+    }
+  }
+
+  Future<void> _cancelMaintenance(String id) async {
+    try {
+      await ref.read(supportServiceProvider).cancelMaintenanceRequest(id);
+      ref.invalidate(maintenanceRequestsProvider);
+    } catch (error) {
+      _showError('Could not cancel request: $error');
+    }
+  }
+
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.danger,
+      ));
+    }
+  }
+}
+
+class _RequestFormDialog extends ConsumerStatefulWidget {
+  const _RequestFormDialog({required this.type});
+
+  final String type;
+
+  @override
+  ConsumerState<_RequestFormDialog> createState() => _RequestFormDialogState();
+}
+
+class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _typeController = TextEditingController();
+  final _reasonController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  String _category = 'Laptop';
+  String _maintenanceType = 'Repair';
+  String? _deviceId;
+  bool _saving = false;
+
+  bool get _isDeviceRequest => widget.type == 'device';
+
+  @override
+  void dispose() {
+    _typeController.dispose();
+    _reasonController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final devices = ref.watch(assignedDevicesProvider);
+    return AlertDialog(
+      title:
+          Text(_isDeviceRequest ? 'Request a device' : 'Request maintenance'),
+      content: SizedBox(
+        width: 440,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: _isDeviceRequest
+                  ? [
+                      DropdownButtonFormField<String>(
+                        initialValue: _category,
+                        decoration:
+                            const InputDecoration(labelText: 'Device category'),
+                        items: const [
+                          'Laptop',
+                          'Desktop Computer',
+                          'Monitor',
+                          'Phone',
+                          'Other',
+                        ]
+                            .map((item) => DropdownMenuItem(
+                                value: item, child: Text(item)))
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _category = value);
+                          }
+                        },
+                      ),
+                      TextFormField(
+                        controller: _typeController,
+                        decoration:
+                            const InputDecoration(labelText: 'Device type'),
+                        validator: _required,
+                      ),
+                      TextFormField(
+                        controller: _reasonController,
+                        minLines: 2,
+                        maxLines: 4,
+                        decoration: const InputDecoration(labelText: 'Reason'),
+                        validator: _required,
+                      ),
+                    ]
+                  : [
+                      devices.when(
+                        loading: () => const LinearProgressIndicator(),
+                        error: (error, _) =>
+                            Text('Could not load devices: $error'),
+                        data: (items) => DropdownButtonFormField<String>(
+                          initialValue: _deviceId,
+                          decoration:
+                              const InputDecoration(labelText: 'My device'),
+                          items: items
+                              .map((device) => DropdownMenuItem(
+                                    value: device.id,
+                                    child: Text(
+                                      '${device.assetId} · ${device.deviceName}',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ))
+                              .toList(),
+                          onChanged: (value) =>
+                              setState(() => _deviceId = value),
+                          validator: (value) => value == null
+                              ? 'Select an assigned device'
+                              : null,
+                        ),
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: _maintenanceType,
+                        decoration: const InputDecoration(labelText: 'Type'),
+                        items: const ['Repair', 'Inspection', 'Other']
+                            .map((item) => DropdownMenuItem(
+                                value: item, child: Text(item)))
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _maintenanceType = value);
+                          }
+                        },
+                      ),
+                      TextFormField(
+                        controller: _descriptionController,
+                        minLines: 3,
+                        maxLines: 5,
+                        decoration: const InputDecoration(
+                            labelText: 'Describe the issue'),
+                        validator: _required,
+                      ),
+                    ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _saving ? null : _submit,
+          child: _saving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Submit'),
+        ),
+      ],
+    );
+  }
+
+  String? _required(String? value) =>
+      value == null || value.trim().isEmpty ? 'Required' : null;
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    try {
+      final service = ref.read(supportServiceProvider);
+      if (_isDeviceRequest) {
+        await service.createDeviceRequest(
+          category: _category,
+          deviceType: _typeController.text.trim(),
+          reason: _reasonController.text.trim(),
+        );
+      } else {
+        await service.createMaintenanceRequest(
+          deviceId: _deviceId!,
+          type: _maintenanceType,
+          description: _descriptionController.text.trim(),
+        );
+      }
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Could not submit request: $error'),
+          backgroundColor: AppColors.danger,
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+}

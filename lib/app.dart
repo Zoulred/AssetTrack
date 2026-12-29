@@ -15,7 +15,7 @@ class ITAssetTrackApp extends ConsumerWidget {
     final settings = ref.watch(appSettingsProvider);
     AppColors.lightMode = settings.themeMode == ThemeMode.light;
     return MaterialApp.router(
-      title: 'Assetttracker',
+      title: 'Inventra',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

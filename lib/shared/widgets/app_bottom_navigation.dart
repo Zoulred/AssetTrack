@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/supabase_service.dart';
 import '../../core/theme/app_theme.dart';
 
 class AppBottomNavigation extends StatelessWidget {
@@ -10,17 +11,27 @@ class AppBottomNavigation extends StatelessWidget {
 
   final String location;
 
-  int get _selectedIndex {
-    if (location.startsWith('/devices')) return 1;
-    if (location.startsWith('/add-device')) return 2;
-    if (location.startsWith('/reports')) return 3;
-    if (location.startsWith('/profile')) return 4;
-    return 0;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final index = _selectedIndex;
+    final isAdmin = SupabaseService.currentRole == 'admin';
+    final items = isAdmin
+        ? const [
+            _NavigationItem(Icons.home_rounded, 'Dashboard', '/dashboard'),
+            _NavigationItem(Icons.devices_rounded, 'Devices', '/devices'),
+            _NavigationItem(
+                Icons.confirmation_num_rounded, 'Tickets', '/admin/tickets'),
+            _NavigationItem(Icons.build_rounded, 'Maintenance', '/maintenance'),
+            _NavigationItem(Icons.menu_rounded, 'More', '/more'),
+          ]
+        : const [
+            _NavigationItem(Icons.home_rounded, 'Home', '/employee'),
+            _NavigationItem(Icons.confirmation_num_rounded, 'My Tickets',
+                '/employee/tickets'),
+            _NavigationItem(
+                Icons.devices_rounded, 'My Devices', '/employee/devices'),
+            _NavigationItem(Icons.person_rounded, 'Profile', '/profile'),
+          ];
+
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       decoration: BoxDecoration(
@@ -40,100 +51,69 @@ class AppBottomNavigation extends StatelessWidget {
         child: SizedBox(
           height: 68,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _navItem(
-                context,
-                Icons.home_rounded,
-                'Home',
-                index == 0,
-                () => context.go('/dashboard'),
-              ),
-              _navItem(
-                context,
-                Icons.devices_rounded,
-                'Devices',
-                index == 1,
-                () => context.go('/devices'),
-              ),
-              _centerFab(context),
-              _navItem(
-                context,
-                Icons.analytics_rounded,
-                'Reports',
-                index == 3,
-                () => context.go('/reports'),
-              ),
-              _navItem(
-                context,
-                Icons.person_rounded,
-                'Profile',
-                index == 4,
-                () => context.go('/profile'),
-              ),
+              for (final item in items)
+                Expanded(
+                  child: _navItem(
+                    context,
+                    item,
+                    _isSelected(item.route, location),
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  bool _isSelected(String route, String path) {
+    if (path == route) return true;
+    if (route == '/admin/tickets' && path.startsWith('/admin/tickets')) {
+      return true;
+    }
+    if (route == '/employee/tickets' && path.startsWith('/employee/tickets')) {
+      return true;
+    }
+    if (route == '/maintenance' && path.startsWith('/maintenance')) {
+      return true;
+    }
+    return false;
   }
 
   Widget _navItem(
     BuildContext context,
-    IconData icon,
-    String label,
+    _NavigationItem item,
     bool active,
-    VoidCallback onTap,
   ) {
     final color = active ? AppColors.accentCyan : AppColors.textSecondary;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 26),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 11,
-                fontWeight: active ? FontWeight.w600 : FontWeight.normal,
-              ),
+    return InkWell(
+      onTap: () => context.go(item.route),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(item.icon, color: color, size: 24),
+          const SizedBox(height: 4),
+          Text(
+            item.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: active ? FontWeight.w600 : FontWeight.normal,
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _centerFab(BuildContext context) {
-    return Transform.translate(
-      offset: const Offset(0, -16),
-      child: GestureDetector(
-        onTap: () => context.go('/add-device'),
-        child: Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primaryBlue, AppColors.accentCyan],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primaryBlue.withValues(alpha: 0.6),
-                blurRadius: 16,
-                spreadRadius: 2,
-              ),
-            ],
           ),
-          child: const Icon(Icons.add_rounded, color: Colors.white, size: 32),
-        ),
+        ],
       ),
     );
   }
+}
+
+class _NavigationItem {
+  const _NavigationItem(this.icon, this.label, this.route);
+
+  final IconData icon;
+  final String label;
+  final String route;
 }

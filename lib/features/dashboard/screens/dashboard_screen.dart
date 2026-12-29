@@ -8,8 +8,10 @@ import '../../../core/services/supabase_service.dart';
 import '../../../core/services/app_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/stat_card.dart';
+import '../../authentication/providers/auth_provider.dart';
 import '../../devices/services/device_service.dart';
 import '../../maintenance/services/maintenance_service.dart';
+import '../../support/providers/support_providers.dart';
 
 final deviceServiceProvider = Provider((_) => DeviceService());
 final maintenanceServiceProvider = Provider((_) => MaintenanceService());
@@ -30,6 +32,9 @@ final deviceImageBytesProvider =
 final recentMaintenanceProvider = FutureProvider((ref) async {
   return ref.watch(maintenanceServiceProvider).getRecent(limit: 5);
 });
+final adminMetricsProvider = FutureProvider((ref) {
+  return ref.watch(supportServiceProvider).getAdminMetrics();
+});
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -37,10 +42,13 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(statsProvider);
+    final metricsAsync = ref.watch(adminMetricsProvider);
     final maintenanceAlertsEnabled =
         ref.watch(appSettingsProvider).maintenanceAlertsEnabled;
     final user = SupabaseService.currentUser;
-    final name = user?.userMetadata?['full_name'] ??
+    final profile = ref.watch(currentProfileProvider).asData?.value;
+    final name = profile?.fullName ??
+        user?.userMetadata?['full_name'] ??
         user?.email?.split('@').first ??
         'User';
 
@@ -49,6 +57,7 @@ class DashboardScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(statsProvider);
+          ref.invalidate(adminMetricsProvider);
           ref.invalidate(recentDevicesProvider);
           ref.invalidate(recentMaintenanceProvider);
         },
@@ -136,52 +145,93 @@ class DashboardScreen extends ConsumerWidget {
                         child: CircularProgressIndicator())),
                 error: (e, _) => Text('Error: $e',
                     style: const TextStyle(color: AppColors.danger)),
-                data: (stats) => OrientationBuilder(
-                  builder: (context, orientation) => LayoutBuilder(
-                    builder: (context, constraints) {
-                      final minCardWidth =
-                          orientation == Orientation.landscape ? 180.0 : 150.0;
-                      final columns = (constraints.maxWidth / minCardWidth)
-                          .floor()
-                          .clamp(1, 4);
-                      final screenHeight = MediaQuery.sizeOf(context).height;
-                      final cardHeight =
-                          (screenHeight * 0.16).clamp(112.0, 144.0);
-                      final cards = [
-                        StatCard(
-                            title: 'Total Devices',
-                            value: '${stats['total']}',
-                            icon: Icons.inventory_2_rounded,
-                            color: AppColors.primaryBlue),
-                        StatCard(
-                            title: 'Active',
-                            value: '${stats['active']}',
-                            icon: Icons.check_circle_rounded,
-                            color: AppColors.success),
-                        StatCard(
-                            title: 'Under Maintenance',
-                            value: '${stats['maintenance']}',
-                            icon: Icons.build_rounded,
-                            color: AppColors.warning),
-                        StatCard(
-                            title: 'Disposed',
-                            value: '${stats['disposed']}',
-                            icon: Icons.delete_rounded,
-                            color: AppColors.danger),
-                      ];
-                      return GridView.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          mainAxisExtent: cardHeight,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                        ),
-                        itemCount: cards.length,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context, index) => cards[index],
-                      );
-                    },
+                data: (stats) => metricsAsync.when(
+                  loading: () => const Center(
+                      child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: CircularProgressIndicator())),
+                  error: (e, _) => Text('Could not load admin metrics: $e',
+                      style: const TextStyle(color: AppColors.danger)),
+                  data: (metrics) => OrientationBuilder(
+                    builder: (context, orientation) => LayoutBuilder(
+                      builder: (context, constraints) {
+                        final minCardWidth =
+                            orientation == Orientation.landscape
+                                ? 180.0
+                                : 150.0;
+                        final columns = (constraints.maxWidth / minCardWidth)
+                            .floor()
+                            .clamp(1, 4);
+                        final screenHeight = MediaQuery.sizeOf(context).height;
+                        final cardHeight =
+                            (screenHeight * 0.16).clamp(112.0, 144.0);
+                        final cards = [
+                          StatCard(
+                              title: 'Total Devices',
+                              value: '${stats['total']}',
+                              icon: Icons.inventory_2_rounded,
+                              color: AppColors.primaryBlue),
+                          StatCard(
+                              title: 'Active',
+                              value: '${stats['active']}',
+                              icon: Icons.check_circle_rounded,
+                              color: AppColors.success),
+                          StatCard(
+                              title: 'Under Maintenance',
+                              value: '${stats['maintenance']}',
+                              icon: Icons.build_rounded,
+                              color: AppColors.warning),
+                          StatCard(
+                              title: 'Disposed',
+                              value: '${stats['disposed']}',
+                              icon: Icons.delete_rounded,
+                              color: AppColors.danger),
+                          StatCard(
+                              title: 'Available',
+                              value: '${stats['available']}',
+                              icon: Icons.inventory_outlined,
+                              color: AppColors.accentCyan),
+                          StatCard(
+                              title: 'Assigned',
+                              value: '${stats['assigned']}',
+                              icon: Icons.assignment_ind_outlined,
+                              color: AppColors.primaryBlue),
+                          StatCard(
+                              title: 'Employees',
+                              value: '${metrics['employees']}',
+                              icon: Icons.people_alt_outlined,
+                              color: AppColors.accentCyan),
+                          StatCard(
+                              title: 'Open Tickets',
+                              value: '${metrics['open_tickets']}',
+                              icon: Icons.confirmation_num_outlined,
+                              color: AppColors.warning),
+                          StatCard(
+                              title: 'Pending Device Requests',
+                              value: '${metrics['pending_device_requests']}',
+                              icon: Icons.request_quote_outlined,
+                              color: AppColors.warning),
+                          StatCard(
+                              title: 'Scheduled Maintenance',
+                              value: '${metrics['maintenance_scheduled']}',
+                              icon: Icons.event_note_outlined,
+                              color: AppColors.success),
+                        ];
+                        return GridView.builder(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            mainAxisExtent: cardHeight,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                          ),
+                          itemCount: cards.length,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) => cards[index],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),

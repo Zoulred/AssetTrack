@@ -18,7 +18,7 @@ Future<void> buildAndShowPdf(ReportData data,
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('Assetttracker',
+            pw.Text('Inventra',
                 style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
                     color: PdfColors.blue700)),
             pw.Text('Smart Device Inventory Management System',
@@ -106,7 +106,7 @@ Future<void> buildAndShowPdf(ReportData data,
       pw.SizedBox(height: 16),
       pw.Divider(),
       pw.Center(
-        child: pw.Text('Assetttracker © ${DateTime.now().year}',
+        child: pw.Text('Inventra © ${DateTime.now().year}',
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
       ),
     ],

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../shared/models/device.dart';
+import '../../../shared/widgets/device_image.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 
 final deviceListProvider = FutureProvider<List<Device>>((ref) async {
@@ -80,11 +81,12 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
       appBar: AppBar(
         title: const Text('Device Inventory'),
         actions: [
-          IconButton(
-            tooltip: 'Recently deleted',
-            icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: () => context.push('/devices/recently-deleted'),
-          ),
+          if (SupabaseService.currentRole == 'admin')
+            IconButton(
+              tooltip: 'Recently deleted',
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () => context.push('/devices/recently-deleted'),
+            ),
           IconButton(
             icon: const Icon(Icons.qr_code_scanner_rounded),
             onPressed: () => context.push('/scan'),
@@ -194,10 +196,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: d.imageUrl != null
-                    ? Image.network(d.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.devices_rounded, size: 32))
+                    ? DeviceImage(imagePath: d.imageUrl!, fallbackSize: 32)
                     : const Icon(Icons.devices_rounded,
                         size: 32, color: AppColors.accentCyan),
               ),
@@ -228,7 +227,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                   ],
                 ),
               ),
-              if (d.createdBy == SupabaseService.currentUser?.id)
+              if (SupabaseService.currentRole == 'admin')
                 PopupMenuButton<String>(
                   color: AppColors.cardBg,
                   icon: const Icon(Icons.more_vert_rounded),

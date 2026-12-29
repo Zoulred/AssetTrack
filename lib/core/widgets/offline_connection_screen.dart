@@ -49,7 +49,7 @@ class OfflineConnectionScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Assetttracker needs an internet connection to connect securely.',
+                  'Inventra needs an internet connection to connect securely.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.textSecondary,

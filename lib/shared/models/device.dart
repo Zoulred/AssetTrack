@@ -21,6 +21,7 @@ class Device {
   final Map<String, dynamic>? specifications;
   final DateTime? createdAt;
   final String? createdBy;
+  final String? assignedTo;
   final DateTime? deletedAt;
 
   Device({
@@ -46,6 +47,7 @@ class Device {
     this.specifications,
     this.createdAt,
     this.createdBy,
+    this.assignedTo,
     this.deletedAt,
   });
 
@@ -79,6 +81,7 @@ class Device {
         createdAt:
             j['created_at'] != null ? DateTime.parse(j['created_at']) : null,
         createdBy: j['created_by'],
+        assignedTo: j['assigned_to'],
         deletedAt:
             j['deleted_at'] != null ? DateTime.parse(j['deleted_at']) : null,
       );

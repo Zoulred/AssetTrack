@@ -5,9 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/constants/app_constants.dart';
 import 'core/services/app_settings.dart';
-import 'core/services/connectivity_service.dart';
-import 'core/theme/app_theme.dart';
-import 'core/widgets/offline_connection_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,61 +27,11 @@ Future<void> main() async {
     runApp(_SupabaseConfigurationApp(message: configurationError));
     return;
   }
-  final serverUri = Uri.parse(supabaseUrl);
-  final hasConnection = await ConnectivityService.hasConnection(
-    host: serverUri.host,
-  );
-  if (!hasConnection) {
-    runApp(const _OfflineApp());
-    return;
-  }
   await Supabase.initialize(
     url: supabaseUrl,
     publishableKey: supabaseAnonKey,
   );
   await _runConfiguredApp();
-}
-
-class _OfflineApp extends StatefulWidget {
-  const _OfflineApp();
-
-  @override
-  State<_OfflineApp> createState() => _OfflineAppState();
-}
-
-class _OfflineAppState extends State<_OfflineApp> {
-  bool _checking = false;
-
-  Future<void> _retry() async {
-    setState(() => _checking = true);
-    final connected = await ConnectivityService.hasConnection(
-      host: Uri.parse(supabaseUrl).host,
-    );
-    if (!mounted) return;
-    if (connected) {
-      await Supabase.initialize(
-        url: supabaseUrl,
-        publishableKey: supabaseAnonKey,
-      );
-      if (!mounted) return;
-      await _runConfiguredApp();
-      if (!mounted) return;
-      return;
-    }
-    setState(() => _checking = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      home: OfflineConnectionScreen(
-        checking: _checking,
-        onRetry: _checking ? null : _retry,
-      ),
-    );
-  }
 }
 
 Future<void> _runConfiguredApp() async {
