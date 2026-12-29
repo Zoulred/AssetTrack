@@ -296,27 +296,36 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
                   : [
                       devices.when(
                         loading: () => const LinearProgressIndicator(),
-                        error: (error, _) =>
-                            Text('Could not load devices: $error'),
-                        data: (items) => DropdownButtonFormField<String>(
-                          initialValue: _deviceId,
-                          decoration:
-                              const InputDecoration(labelText: 'My device'),
-                          items: items
-                              .map((device) => DropdownMenuItem(
-                                    value: device.id,
-                                    child: Text(
-                                      '${device.assetId} · ${device.deviceName}',
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ))
-                              .toList(),
-                          onChanged: (value) =>
-                              setState(() => _deviceId = value),
-                          validator: (value) => value == null
-                              ? 'Select an assigned device'
-                              : null,
+                        error: (error, _) => Text(
+                          'Could not load your assigned devices: $error',
+                          style: TextStyle(color: AppColors.danger),
                         ),
+                        data: (items) => items.isEmpty
+                            ? Text(
+                                'No device is assigned to your account yet. '
+                                'Ask an Admin to assign a device before requesting maintenance.',
+                                style:
+                                    TextStyle(color: AppColors.textSecondary),
+                              )
+                            : DropdownButtonFormField<String>(
+                                initialValue: _deviceId,
+                                decoration: const InputDecoration(
+                                    labelText: 'My device'),
+                                items: items
+                                    .map((device) => DropdownMenuItem(
+                                          value: device.id,
+                                          child: Text(
+                                            '${device.assetId} · ${device.deviceName}',
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ))
+                                    .toList(),
+                                onChanged: (value) =>
+                                    setState(() => _deviceId = value),
+                                validator: (value) => value == null
+                                    ? 'Select an assigned device'
+                                    : null,
+                              ),
                       ),
                       DropdownButtonFormField<String>(
                         initialValue: _maintenanceType,
@@ -350,7 +359,11 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: _saving ? null : _submit,
+          onPressed: _saving ||
+                  (!_isDeviceRequest &&
+                      devices.asData?.value.isNotEmpty != true)
+              ? null
+              : _submit,
           child: _saving
               ? const SizedBox(
                   width: 18,
