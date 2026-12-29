@@ -825,12 +825,14 @@ BEGIN
     END IF;
   ELSIF TG_TABLE_NAME = 'notifications' AND TG_OP = 'UPDATE' THEN
     IF OLD.user_id <> (SELECT auth.uid())
+       OR NEW.id IS DISTINCT FROM OLD.id
        OR NEW.user_id IS DISTINCT FROM OLD.user_id
        OR NEW.title IS DISTINCT FROM OLD.title
        OR NEW.message IS DISTINCT FROM OLD.message
        OR NEW.type IS DISTINCT FROM OLD.type
        OR NEW.related_record_id IS DISTINCT FROM OLD.related_record_id
-       OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+       OR NEW.created_at IS DISTINCT FROM OLD.created_at
+       OR NEW.is_read IS DISTINCT FROM true THEN
       RAISE EXCEPTION 'Users can only mark their own notifications as read.';
     END IF;
   END IF;

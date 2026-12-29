@@ -44,12 +44,16 @@ class ActivityLogsScreen extends ConsumerWidget {
                         : DateFormat.yMMMd()
                             .add_jm()
                             .format(createdAt.toLocal());
+                    final profile = log['profile'];
+                    final actor = profile is Map
+                        ? profile['full_name']?.toString() ?? 'Former user'
+                        : 'System';
                     return Card(
                       child: ListTile(
                         leading: const Icon(Icons.history_rounded),
                         title: Text(log['description']?.toString() ?? ''),
                         subtitle: Text(
-                          '${log['entity_type']} · ${log['action']}\n$date',
+                          '$actor · ${log['entity_type']} · ${log['action']}\n$date',
                         ),
                         isThreeLine: true,
                       ),

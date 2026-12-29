@@ -227,23 +227,82 @@ class _EmployeeManagementScreenState
     Map<String, dynamic> employee,
     int assignedCount,
   ) {
+    final overview = ref
+        .read(supportServiceProvider)
+        .getEmployeeOverview(employee['id'] as String);
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(employee['full_name'] as String? ?? 'Employee'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Email: ${employee['email'] ?? '-'}'),
-            Text('Department: ${employee['department'] ?? '-'}'),
-            Text('Position: ${employee['position'] ?? '-'}'),
-            Text('Role: ${employee['role'] ?? '-'}'),
-            Text(
-                'Account: ${employee['is_active'] == true ? 'Active' : 'Deactivated'}'),
-            const SizedBox(height: 8),
-            Text('Assigned devices: $assignedCount'),
-          ],
+        content: SizedBox(
+          width: 440,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Email: ${employee['email'] ?? '-'}'),
+                Text('Department: ${employee['department'] ?? '-'}'),
+                Text('Position: ${employee['position'] ?? '-'}'),
+                Text('Role: ${employee['role'] ?? '-'}'),
+                Text(
+                    'Account: ${employee['is_active'] == true ? 'Active' : 'Deactivated'}'),
+                const SizedBox(height: 8),
+                Text('Assigned devices: $assignedCount'),
+                const SizedBox(height: 12),
+                FutureBuilder<Map<String, List<Map<String, dynamic>>>>(
+                  future: overview,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Text(
+                        'Could not load employee history: ${snapshot.error}',
+                        style: TextStyle(color: AppColors.danger),
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const Center(
+                        child: CircularProgressIndicator(),
+                      );
+                    }
+                    final devices = snapshot.data!['devices']!;
+                    final tickets = snapshot.data!['tickets']!;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Assigned devices',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        if (devices.isEmpty)
+                          const Text('No assigned devices.')
+                        else
+                          ...devices.map((device) => ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(device['device_name'].toString()),
+                                subtitle: Text(
+                                    '${device['asset_id']} · ${device['status']}'),
+                              )),
+                        const SizedBox(height: 8),
+                        const Text('Ticket history',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        if (tickets.isEmpty)
+                          const Text('No support tickets.')
+                        else
+                          ...tickets.map((ticket) => ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  '${ticket['ticket_number'] ?? 'Ticket'} · '
+                                  '${ticket['title']}',
+                                ),
+                                subtitle: Text(ticket['status'].toString()),
+                              )),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
         actions: [
           TextButton(

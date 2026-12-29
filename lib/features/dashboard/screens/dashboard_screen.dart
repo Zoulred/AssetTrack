@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/supabase_service.dart';
-import '../../../core/services/app_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../authentication/providers/auth_provider.dart';
@@ -43,8 +42,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(statsProvider);
     final metricsAsync = ref.watch(adminMetricsProvider);
-    final maintenanceAlertsEnabled =
-        ref.watch(appSettingsProvider).maintenanceAlertsEnabled;
+    final notificationsAsync = ref.watch(notificationsProvider);
     final user = SupabaseService.currentUser;
     final profile = ref.watch(currentProfileProvider).asData?.value;
     final name = profile?.fullName ??
@@ -60,6 +58,8 @@ class DashboardScreen extends ConsumerWidget {
           ref.invalidate(adminMetricsProvider);
           ref.invalidate(recentDevicesProvider);
           ref.invalidate(recentMaintenanceProvider);
+          ref.invalidate(notificationsProvider);
+          ref.invalidate(activityLogsProvider);
         },
         child: SafeArea(
           child: ListView(
@@ -90,14 +90,12 @@ class DashboardScreen extends ConsumerWidget {
                       IconButton(
                         icon: Icon(Icons.notifications_outlined,
                             color: AppColors.textPrimary),
-                        tooltip: maintenanceAlertsEnabled
-                            ? 'Maintenance notifications'
-                            : 'Maintenance notifications are disabled',
-                        onPressed: maintenanceAlertsEnabled
-                            ? () => context.go('/maintenance')
-                            : null,
+                        tooltip: 'Notifications',
+                        onPressed: () => context.go('/notifications'),
                       ),
-                      if (maintenanceAlertsEnabled)
+                      if (notificationsAsync.asData?.value
+                              .any((item) => item['is_read'] != true) ==
+                          true)
                         Positioned(
                           right: 8,
                           top: 8,
@@ -336,6 +334,52 @@ class DashboardScreen extends ConsumerWidget {
                                       ),
                                     ))
                                 .toList(),
+                          ),
+                  ),
+              const SizedBox(height: 20),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Recent Activity',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  TextButton(
+                    onPressed: () => context.go('/admin/activity'),
+                    child: const Text('View All'),
+                  ),
+                ],
+              ),
+              ref.watch(activityLogsProvider).when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (error, _) => Text(
+                      'Could not load recent activity: $error',
+                      style: const TextStyle(color: AppColors.danger),
+                    ),
+                    data: (items) => items.isEmpty
+                        ? const _EmptyMini(label: 'No recent activity')
+                        : Column(
+                            children: items.take(5).map((item) {
+                              final profile = item['profile'];
+                              final actor = profile is Map
+                                  ? profile['full_name']?.toString() ??
+                                      'Former user'
+                                  : 'System';
+                              return Card(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                child: ListTile(
+                                  leading:
+                                      const Icon(Icons.history_rounded),
+                                  title: Text(
+                                    item['description']?.toString() ?? '',
+                                  ),
+                                  subtitle: Text(
+                                    '$actor · ${item['created_at'] ?? ''}',
+                                  ),
+                                ),
+                              );
+                            }).toList(),
                           ),
                   ),
               const SizedBox(height: 20),
