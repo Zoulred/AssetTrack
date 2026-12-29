@@ -79,6 +79,10 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
                     final deviceLabel = device is Map
                         ? '${device['device_name']} (${device['asset_id']})'
                         : 'No device selected';
+                    final employee = ticket['employee'];
+                    final requester = employee is Map
+                        ? employee['full_name']?.toString() ?? 'Employee'
+                        : 'Employee';
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
@@ -91,6 +95,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         subtitle: Text(
+                          '${widget.adminMode ? '$requester · ' : ''}'
                           '${ticket['category']} · ${ticket['status']}\n$deviceLabel',
                         ),
                         isThreeLine: true,
@@ -177,7 +182,15 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           priority: action.substring('priority:'.length),
         );
       } else {
-        await service.updateTicket(ticket['id'] as String, status: action);
+        final resolution = action == 'resolved'
+            ? await _askResolution(context)
+            : null;
+        if (action == 'resolved' && resolution == null) return;
+        await service.updateTicket(
+          ticket['id'] as String,
+          status: action,
+          resolutionDetails: resolution,
+        );
       }
       ref.invalidate(ticketsProvider);
     } catch (error) {
@@ -188,6 +201,39 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
         ));
       }
     }
+  }
+
+  Future<String?> _askResolution(BuildContext context) async {
+    final controller = TextEditingController();
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Resolve ticket'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 4,
+          decoration:
+              const InputDecoration(labelText: 'Resolution details'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (controller.text.trim().isEmpty) return;
+              Navigator.pop(context, controller.text.trim());
+            },
+            child: const Text('Resolve'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return result;
   }
 
   Future<void> _showCreateTicket(BuildContext context, WidgetRef ref) async {

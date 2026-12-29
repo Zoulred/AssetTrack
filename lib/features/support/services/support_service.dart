@@ -17,7 +17,8 @@ class SupportService {
   Future<List<Map<String, dynamic>>> getTickets() async {
     final rows = await _db
         .from('support_tickets')
-        .select('*, devices(device_name, asset_id)')
+        .select(
+            '*, devices(device_name, asset_id), employee:profiles!support_tickets_employee_id_fkey(full_name, email)')
         .order('created_at', ascending: false);
     return (rows as List).map((row) => Map<String, dynamic>.from(row)).toList();
   }

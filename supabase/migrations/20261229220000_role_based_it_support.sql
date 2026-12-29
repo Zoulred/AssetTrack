@@ -2,6 +2,7 @@
 -- Run after the existing device ownership and trash migrations.
 
 ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'employee',
   ADD COLUMN IF NOT EXISTS department text,
   ADD COLUMN IF NOT EXISTS position text,
   ADD COLUMN IF NOT EXISTS avatar_url text,
@@ -13,6 +14,29 @@ ALTER TABLE public.devices
   ADD COLUMN IF NOT EXISTS purchase_price numeric(12, 2),
   ADD COLUMN IF NOT EXISTS qr_code_identifier text,
   ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+
+ALTER TABLE public.profiles
+  ALTER COLUMN role DROP DEFAULT;
+
+DO $$
+DECLARE
+  constraint_name text;
+BEGIN
+  FOR constraint_name IN
+    SELECT conname
+    FROM pg_constraint
+    WHERE conrelid = 'public.profiles'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%role%'
+      AND conname <> 'profiles_role_inventra_check'
+  LOOP
+    EXECUTE format('ALTER TABLE public.profiles DROP CONSTRAINT %I', constraint_name);
+  END LOOP;
+END;
+$$;
+
+ALTER TABLE public.profiles
+  ALTER COLUMN role TYPE text USING role::text;
 
 UPDATE public.profiles
 SET role = 'employee'
@@ -1303,7 +1327,8 @@ DECLARE
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
     FOREACH table_name IN ARRAY ARRAY[
-      'notifications', 'support_tickets', 'device_requests', 'maintenance_requests'
+      'profiles', 'notifications', 'support_tickets',
+      'device_requests', 'maintenance_requests'
     ] LOOP
       IF NOT EXISTS (
         SELECT 1 FROM pg_publication_tables

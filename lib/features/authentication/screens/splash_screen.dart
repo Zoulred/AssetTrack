@@ -39,8 +39,10 @@ class _SplashScreenState extends State<SplashScreen>
         : await ConnectivityService.hasConnection(host: serverUri.host);
     await minimumSplashTime;
     if (!mounted) return;
-    setState(() => _checkingConnection = false);
-    if (!hasConnection) return;
+    if (!hasConnection) {
+      setState(() => _checkingConnection = false);
+      return;
+    }
     final session = Supabase.instance.client.auth.currentSession;
     if (session == null) {
       SupabaseService.setCurrentRole(null);
@@ -77,7 +79,10 @@ class _SplashScreenState extends State<SplashScreen>
       if (mounted) context.go(role == 'admin' ? '/dashboard' : '/employee');
     } catch (error) {
       if (!mounted) return;
-      setState(() => _startupError = error.toString());
+      setState(() {
+        _checkingConnection = false;
+        _startupError = error.toString();
+      });
     }
   }
 
