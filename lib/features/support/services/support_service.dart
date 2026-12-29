@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import '../../../core/services/supabase_service.dart';
 import '../../devices/services/device_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 class SupportService {
   final _db = SupabaseService.client;
@@ -27,19 +31,58 @@ class SupportService {
     return (rows as List).map((row) => Map<String, dynamic>.from(row)).toList();
   }
 
-  Future<void> createTicket({
+  Future<String> createTicket({
     required String title,
     required String category,
     required String description,
     String? deviceId,
   }) async {
-    await _db.from('support_tickets').insert({
-      'employee_id': _userId,
-      'title': title,
-      'category': category,
-      'description': description,
-      if (deviceId != null) 'device_id': deviceId,
-    });
+    final row = await _db
+        .from('support_tickets')
+        .insert({
+          'employee_id': _userId,
+          'title': title,
+          'category': category,
+          'description': description,
+          if (deviceId != null) 'device_id': deviceId,
+        })
+        .select('id')
+        .single();
+    return row['id'] as String;
+  }
+
+  Future<String> uploadTicketAttachment({
+    required String ticketId,
+    required String employeeId,
+    required String filePath,
+    bool internal = false,
+  }) async {
+    final file = File(filePath);
+    final bytes = await file.readAsBytes();
+    if (bytes.length > 10 * 1024 * 1024) {
+      throw StateError('Attachment must be smaller than 10 MB.');
+    }
+    final uploaderId = _userId;
+    final extension = filePath.split('.').last.toLowerCase();
+    final ownerFolder = internal ? uploaderId : employeeId;
+    final path =
+        '$ownerFolder/$ticketId/$uploaderId-${const Uuid().v4()}.$extension';
+    await _db.storage.from('support-attachments').uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(
+            contentType: 'image/${extension == 'jpg' ? 'jpeg' : extension}',
+            upsert: false,
+          ),
+        );
+    return path;
+  }
+
+  Future<String> getTicketAttachmentUrl(String path) {
+    return _db.storage.from('support-attachments').createSignedUrl(
+          path,
+          60 * 60,
+        );
   }
 
   Future<void> updateTicket(
@@ -71,12 +114,14 @@ class SupportService {
     String ticketId,
     String message, {
     bool internal = false,
+    String? attachmentUrl,
   }) async {
     await _db.from('ticket_updates').insert({
       'ticket_id': ticketId,
       'user_id': _userId,
       'message': message,
       'is_internal': internal,
+      if (attachmentUrl != null) 'attachment_url': attachmentUrl,
     });
   }
 

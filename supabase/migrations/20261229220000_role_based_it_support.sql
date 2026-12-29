@@ -176,6 +176,14 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.notifications
+  ADD COLUMN IF NOT EXISTS title text,
+  ADD COLUMN IF NOT EXISTS message text,
+  ADD COLUMN IF NOT EXISTS type text,
+  ADD COLUMN IF NOT EXISTS related_record_id uuid,
+  ADD COLUMN IF NOT EXISTS is_read boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+
 CREATE INDEX IF NOT EXISTS notifications_user_unread_idx
   ON public.notifications (user_id, created_at DESC)
   WHERE is_read = false;
@@ -1246,9 +1254,10 @@ CREATE POLICY inventra_device_images_update_guard ON storage.objects AS RESTRICT
   USING (bucket_id <> 'device-images' OR public.inventra_is_admin())
   WITH CHECK (bucket_id <> 'device-images' OR public.inventra_is_admin());
 
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('support-attachments', 'support-attachments', false)
-ON CONFLICT (id) DO UPDATE SET public = false;
+INSERT INTO storage.buckets (id, name, public, file_size_limit)
+VALUES ('support-attachments', 'support-attachments', false, 10485760)
+ON CONFLICT (id) DO UPDATE
+SET public = false, file_size_limit = 10485760;
 
 DROP POLICY IF EXISTS inventra_support_attachments_select ON storage.objects;
 CREATE POLICY inventra_support_attachments_select ON storage.objects

@@ -82,7 +82,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _retryConnection() async {
-    setState(() => _checkingConnection = true);
+    setState(() {
+      _checkingConnection = true;
+      _startupError = null;
+    });
     await _checkAuth();
   }
 
