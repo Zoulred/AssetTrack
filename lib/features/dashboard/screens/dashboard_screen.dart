@@ -369,8 +369,7 @@ class DashboardScreen extends ConsumerWidget {
                               return Card(
                                 margin: const EdgeInsets.only(bottom: 8),
                                 child: ListTile(
-                                  leading:
-                                      const Icon(Icons.history_rounded),
+                                  leading: const Icon(Icons.history_rounded),
                                   title: Text(
                                     item['description']?.toString() ?? '',
                                   ),

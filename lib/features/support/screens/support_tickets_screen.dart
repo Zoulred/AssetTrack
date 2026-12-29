@@ -182,9 +182,8 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           priority: action.substring('priority:'.length),
         );
       } else {
-        final resolution = action == 'resolved'
-            ? await _askResolution(context)
-            : null;
+        final resolution =
+            action == 'resolved' ? await _askResolution(context) : null;
         if (action == 'resolved' && resolution == null) return;
         await service.updateTicket(
           ticket['id'] as String,
@@ -214,8 +213,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           autofocus: true,
           minLines: 2,
           maxLines: 4,
-          decoration:
-              const InputDecoration(labelText: 'Resolution details'),
+          decoration: const InputDecoration(labelText: 'Resolution details'),
         ),
         actions: [
           TextButton(

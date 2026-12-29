@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../authentication/providers/auth_provider.dart';
-import '../../dashboard/screens/dashboard_screen.dart';
 import '../../devices/screens/device_list_screen.dart';
 import '../providers/support_providers.dart';
 

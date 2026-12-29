@@ -252,25 +252,25 @@ class SupportService {
       String employeeId) async {
     final results = await Future.wait([
       _db
-      .from('devices')
-      .select('id, asset_id, device_name, status')
-      .eq('assigned_to', employeeId)
-      .isFilter('deleted_at', null)
-      .order('device_name'),
+          .from('devices')
+          .select('id, asset_id, device_name, status')
+          .eq('assigned_to', employeeId)
+          .isFilter('deleted_at', null)
+          .order('device_name'),
       _db
-      .from('support_tickets')
-      .select('id, ticket_number, title, status, created_at')
-      .eq('employee_id', employeeId)
-      .order('created_at', ascending: false)
-      .limit(50),
+          .from('support_tickets')
+          .select('id, ticket_number, title, status, created_at')
+          .eq('employee_id', employeeId)
+          .order('created_at', ascending: false)
+          .limit(50),
     ]);
     return {
       'devices': (results[0] as List)
-      .map((row) => Map<String, dynamic>.from(row))
-      .toList(),
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList(),
       'tickets': (results[1] as List)
-      .map((row) => Map<String, dynamic>.from(row))
-      .toList(),
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList(),
     };
   }
 
