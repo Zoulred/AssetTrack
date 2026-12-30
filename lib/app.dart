@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'core/constants/app_constants.dart';
-import 'core/services/app_settings.dart';
-import 'core/theme/app_theme.dart';
-import 'core/routes/app_router.dart';
-import 'core/widgets/connectivity_gate.dart';
+import 'core/constants/AppConstants.dart';
+import 'core/services/AppSettings.dart';
+import 'core/theme/AppTheme.dart';
+import 'core/routes/AppRouter.dart';
+import 'core/widgets/ConnectivityGate.dart';
 
 class ITAssetTrackApp extends ConsumerWidget {
   const ITAssetTrackApp({super.key});
