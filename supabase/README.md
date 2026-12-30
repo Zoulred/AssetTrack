@@ -38,6 +38,10 @@ applying it. Apply these files in timestamp order:
 7. `migrations/20261230020000_secure_ticket_reply_rpc.sql` enables secure ticket
    replies for Admins and ticket-owning Employees. Run it after the role
    migration and request-trigger fix.
+8. `migrations/20261230030000_fix_workflow_notification_trigger.sql` fixes
+   notification-trigger errors caused by reading fields from a different
+   table's trigger row. Run it after the role, request-guard, and ticket-reply
+   migrations.
 
 The role migration creates the support-workflow tables. It assumes the
 existing core tables and their relevant foreign-key columns are present. It
