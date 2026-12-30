@@ -42,6 +42,9 @@ applying it. Apply these files in timestamp order:
    notification-trigger errors caused by reading fields from a different
    table's trigger row. Run it after the role, request-guard, and ticket-reply
    migrations.
+9. `migrations/20261230120000_harden_workflow_notifications.sql` hardens the
+   notification trigger against mismatched row fields for assignments, requests,
+   and ticket updates. Apply it after the earlier workflow migrations.
 
 The role migration creates the support-workflow tables. It assumes the
 existing core tables and their relevant foreign-key columns are present. It

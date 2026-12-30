@@ -122,7 +122,8 @@ class DeviceDetailsScreen extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: SupabaseService.currentRole == 'admin'
                     ? () => context.push('/maintenance/add?deviceId=${d.id}')
-                    : () => context.push('/employee/requests?new=maintenance'),
+                    : () => context.push(
+                        '/employee/requests?new=maintenance&deviceId=${Uri.encodeQueryComponent(d.id)}'),
                 icon: const Icon(Icons.build_rounded),
                 label: Text(SupabaseService.currentRole == 'admin'
                     ? 'Add Maintenance'

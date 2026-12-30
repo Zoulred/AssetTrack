@@ -129,7 +129,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
               path: '/employee/requests',
               builder: (_, state) => EmployeeRequestsScreen(
-                  initialRequestType: state.uri.queryParameters['new'])),
+                initialRequestType: state.uri.queryParameters['new'],
+                initialDeviceId: state.uri.queryParameters['deviceId'],
+              )),
           GoRoute(
               path: '/notifications',
               builder: (_, __) => const NotificationsScreen()),

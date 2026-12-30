@@ -88,6 +88,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             .add_jm()
                             .format(createdAt.toLocal());
                     return Card(
+                      margin: const EdgeInsets.only(bottom: 12),
                       child: ListTile(
                         leading: Icon(
                           notification['is_read'] == true

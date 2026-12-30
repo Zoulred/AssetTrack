@@ -46,4 +46,49 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'maintenance request opened from a device preselects that device',
+    (tester) async {
+      const deviceId = 'device-1';
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            assignedDevicesProvider.overrideWith(
+              (ref) async => [
+                Device(
+                  id: deviceId,
+                  assetId: 'IT-0001',
+                  deviceName: 'Laptop',
+                ),
+              ],
+            ),
+            deviceRequestsProvider.overrideWith(
+              (ref) async => <Map<String, dynamic>>[],
+            ),
+            maintenanceRequestsProvider.overrideWith(
+              (ref) async => <Map<String, dynamic>>[],
+            ),
+          ],
+          child: const MaterialApp(
+            home: EmployeeRequestsScreen(
+              initialRequestType: 'maintenance',
+              initialDeviceId: deviceId,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('IT-0001 · Laptop'), findsOneWidget);
+      expect(
+        tester
+            .widget<DropdownButtonFormField<String>>(
+              find.byType(DropdownButtonFormField<String>),
+            )
+            .initialValue,
+        deviceId,
+      );
+    },
+  );
 }

@@ -4,9 +4,14 @@ import '../../../core/theme/AppTheme.dart';
 import '../providers/SupportProviders.dart';
 
 class EmployeeRequestsScreen extends ConsumerStatefulWidget {
-  const EmployeeRequestsScreen({super.key, this.initialRequestType});
+  const EmployeeRequestsScreen({
+    super.key,
+    this.initialRequestType,
+    this.initialDeviceId,
+  });
 
   final String? initialRequestType;
+  final String? initialDeviceId;
 
   @override
   ConsumerState<EmployeeRequestsScreen> createState() =>
@@ -25,7 +30,12 @@ class _EmployeeRequestsScreenState
             widget.initialRequestType == 'maintenance')) {
       _initialDialogShown = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _showForm(widget.initialRequestType!);
+        if (mounted) {
+          _showForm(
+            widget.initialRequestType!,
+            initialDeviceId: widget.initialDeviceId,
+          );
+        }
       });
     }
   }
@@ -156,6 +166,7 @@ class _EmployeeRequestsScreenState
     VoidCallback? onCancel,
   }) {
     return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         title: Text(title),
         subtitle: Text(
@@ -179,7 +190,10 @@ class _EmployeeRequestsScreenState
   Future<void> _showForm(String type) async {
     final created = await showDialog<bool>(
       context: context,
-      builder: (_) => _RequestFormDialog(type: type),
+      builder: (_) => _RequestFormDialog(
+        type: type,
+        initialDeviceId: widget.initialDeviceId,
+      ),
     );
     if (created == true) {
       ref.invalidate(deviceRequestsProvider);
@@ -216,9 +230,13 @@ class _EmployeeRequestsScreenState
 }
 
 class _RequestFormDialog extends ConsumerStatefulWidget {
-  const _RequestFormDialog({required this.type});
+  const _RequestFormDialog({
+    required this.type,
+    this.initialDeviceId,
+  });
 
   final String type;
+  final String? initialDeviceId;
 
   @override
   ConsumerState<_RequestFormDialog> createState() => _RequestFormDialogState();
@@ -235,6 +253,12 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
   bool _saving = false;
 
   bool get _isDeviceRequest => widget.type == 'device';
+
+  @override
+  void initState() {
+    super.initState();
+    _deviceId = widget.initialDeviceId;
+  }
 
   @override
   void dispose() {
@@ -308,7 +332,10 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
                                     TextStyle(color: AppColors.textSecondary),
                               )
                             : DropdownButtonFormField<String>(
-                                initialValue: _deviceId,
+                                initialValue: items.any(
+                                        (device) => device.id == _deviceId)
+                                    ? _deviceId
+                                    : null,
                                 decoration: const InputDecoration(
                                     labelText: 'My device'),
                                 items: items
