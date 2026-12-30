@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../providers/SupportProviders.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -58,13 +60,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       appBar: AppBar(title: const Text('Notifications')),
       body: notifications.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
+        error: (_, __) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'Could not load notifications: $error',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.danger),
+            padding: EdgeInsets.all(24),
+            child: AppErrorState(
+              message:
+                  'Could not load notifications. Pull down to refresh and retry.',
             ),
           ),
         ),
@@ -103,11 +104,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           '${notification['message'] ?? ''}\n$date',
                         ),
                         isThreeLine: true,
-                        onTap: notification['is_read'] == true
-                            ? null
-                            : () => _markRead(
-                                  notification['id'] as String,
-                                ),
+                        onTap: () => _openNotification(notification),
                       ),
                     );
                   },
@@ -117,17 +114,43 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Future<void> _markRead(String id) async {
-    try {
-      await ref.read(supportServiceProvider).markNotificationRead(id);
-      ref.invalidate(notificationsProvider);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not update notification: $error'),
-          backgroundColor: AppColors.danger,
-        ));
+  Future<void> _openNotification(Map<String, dynamic> notification) async {
+    if (notification['is_read'] != true) {
+      try {
+        await ref
+            .read(supportServiceProvider)
+            .markNotificationRead(notification['id'] as String);
+        ref.invalidate(notificationsProvider);
+      } catch (error) {
+        AppNotifications.showError(
+          context,
+          message: 'Could not update the notification. Please try again.',
+          error: error,
+        );
+        return;
       }
+    }
+
+    if (!mounted) return;
+    final type = notification['type']?.toString();
+    final isAdmin = SupabaseService.currentRole == 'admin';
+    if (isAdmin &&
+        (type == 'maintenance_request_created' ||
+            type == 'maintenance_request_status')) {
+      context.push('/admin/requests?tab=maintenance');
+    } else if (isAdmin &&
+        (type == 'device_request_created' || type == 'device_request_status')) {
+      context.push('/admin/requests?tab=devices');
+    } else if (type == 'ticket_created' ||
+        type == 'ticket_status' ||
+        type == 'ticket_response') {
+      context.push(isAdmin ? '/admin/tickets' : '/employee/tickets');
+    } else if (type == 'device_assigned' && !isAdmin) {
+      context.push('/employee/devices');
+    } else if (!isAdmin &&
+        (type == 'device_request_status' ||
+            type == 'maintenance_request_status')) {
+      context.push('/employee/requests');
     }
   }
 }

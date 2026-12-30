@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../authentication/providers/AuthProvider.dart';
 import '../../support/providers/SupportProviders.dart';
 
@@ -157,9 +158,8 @@ class EmployeeDashboardScreen extends ConsumerWidget {
                   child: Padding(
                       padding: EdgeInsets.all(20),
                       child: CircularProgressIndicator())),
-              error: (error, _) => Text(
-                'Could not load assigned devices: $error',
-                style: TextStyle(color: AppColors.danger),
+              error: (_, __) => const AppErrorState(
+                message: 'Could not load assigned devices. Please try again.',
               ),
               data: (items) => items.isEmpty
                   ? Text(

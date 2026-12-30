@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../providers/SupportProviders.dart';
 
@@ -79,9 +80,8 @@ class _EmployeeRequestsScreenState
                   child: Padding(
                       padding: EdgeInsets.all(12),
                       child: CircularProgressIndicator())),
-              error: (error, _) => Text(
-                'Could not load device requests: $error',
-                style: TextStyle(color: AppColors.danger),
+              error: (_, __) => const AppErrorState(
+                message: 'Could not load device requests. Pull down to retry.',
               ),
               data: (items) {
                 final mine = items;
@@ -119,9 +119,9 @@ class _EmployeeRequestsScreenState
                   child: Padding(
                       padding: EdgeInsets.all(12),
                       child: CircularProgressIndicator())),
-              error: (error, _) => Text(
-                'Could not load maintenance requests: $error',
-                style: TextStyle(color: AppColors.danger),
+              error: (_, __) => const AppErrorState(
+                message:
+                    'Could not load maintenance requests. Pull down to retry.',
               ),
               data: (items) => items.isEmpty
                   ? _empty('No maintenance requests yet.')
@@ -134,8 +134,9 @@ class _EmployeeRequestsScreenState
                         return _requestCard(
                           title:
                               '${request['maintenance_type']} · $deviceLabel',
-                          subtitle:
-                              '${request['status']}\n${request['description']}',
+                          subtitle: '${request['status']}'
+                              '${request['scheduled_date'] == null ? '' : '\nScheduled: ${request['scheduled_date']}'}'
+                              '\n${request['description']}',
                           status: request['status']?.toString() ?? 'pending',
                           reviewNotes: request['review_notes']?.toString(),
                           onCancel: request['status'] == 'pending'
@@ -187,12 +188,12 @@ class _EmployeeRequestsScreenState
     );
   }
 
-  Future<void> _showForm(String type) async {
+  Future<void> _showForm(String type, {String? initialDeviceId}) async {
     final created = await showDialog<bool>(
       context: context,
       builder: (_) => _RequestFormDialog(
         type: type,
-        initialDeviceId: widget.initialDeviceId,
+        initialDeviceId: initialDeviceId,
       ),
     );
     if (created == true) {
@@ -206,7 +207,8 @@ class _EmployeeRequestsScreenState
       await ref.read(supportServiceProvider).cancelDeviceRequest(id);
       ref.invalidate(deviceRequestsProvider);
     } catch (error) {
-      _showError('Could not cancel request: $error');
+      _showError('Could not cancel the request. Please try again.',
+          error: error);
     }
   }
 
@@ -215,17 +217,13 @@ class _EmployeeRequestsScreenState
       await ref.read(supportServiceProvider).cancelMaintenanceRequest(id);
       ref.invalidate(maintenanceRequestsProvider);
     } catch (error) {
-      _showError('Could not cancel request: $error');
+      _showError('Could not cancel the request. Please try again.',
+          error: error);
     }
   }
 
-  void _showError(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.danger,
-      ));
-    }
+  void _showError(String message, {Object? error}) {
+    AppNotifications.showError(context, message: message, error: error);
   }
 }
 
@@ -320,9 +318,9 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
                   : [
                       devices.when(
                         loading: () => const LinearProgressIndicator(),
-                        error: (error, _) => Text(
-                          'Could not load your assigned devices: $error',
-                          style: TextStyle(color: AppColors.danger),
+                        error: (_, __) => const AppErrorState(
+                          message:
+                              'Could not load your assigned devices. Please try again.',
                         ),
                         data: (items) => items.isEmpty
                             ? Text(
@@ -332,8 +330,8 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
                                     TextStyle(color: AppColors.textSecondary),
                               )
                             : DropdownButtonFormField<String>(
-                                initialValue: items.any(
-                                        (device) => device.id == _deviceId)
+                                initialValue: items
+                                        .any((device) => device.id == _deviceId)
                                     ? _deviceId
                                     : null,
                                 decoration: const InputDecoration(
@@ -427,10 +425,11 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not submit request: $error'),
-          backgroundColor: AppColors.danger,
-        ));
+        AppNotifications.showError(
+          context,
+          message: 'Could not submit your request. Please try again.',
+          error: error,
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../shared/widgets/StatCard.dart';
 import '../../authentication/providers/AuthProvider.dart';
 import '../../devices/services/DeviceService.dart';
@@ -141,15 +142,17 @@ class DashboardScreen extends ConsumerWidget {
                     child: Padding(
                         padding: EdgeInsets.all(32),
                         child: CircularProgressIndicator())),
-                error: (e, _) => Text('Error: $e',
-                    style: const TextStyle(color: AppColors.danger)),
+                error: (_, __) => const AppErrorState(
+                  message: 'Could not load dashboard statistics.',
+                ),
                 data: (stats) => metricsAsync.when(
                   loading: () => const Center(
                       child: Padding(
                           padding: EdgeInsets.all(24),
                           child: CircularProgressIndicator())),
-                  error: (e, _) => Text('Could not load admin metrics: $e',
-                      style: const TextStyle(color: AppColors.danger)),
+                  error: (_, __) => const AppErrorState(
+                    message: 'Could not load dashboard metrics.',
+                  ),
                   data: (metrics) => OrientationBuilder(
                     builder: (context, orientation) => LayoutBuilder(
                       builder: (context, constraints) {
@@ -271,7 +274,9 @@ class DashboardScreen extends ConsumerWidget {
               ref.watch(recentDevicesProvider).when(
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
-                    error: (e, _) => Text('Error: $e'),
+                    error: (_, __) => const AppErrorState(
+                      message: 'Could not load recent devices.',
+                    ),
                     data: (devices) => devices.isEmpty
                         ? const _EmptyMini(label: 'No devices yet')
                         : Column(
@@ -311,7 +316,9 @@ class DashboardScreen extends ConsumerWidget {
               ref.watch(recentMaintenanceProvider).when(
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
-                    error: (e, _) => Text('Error: $e'),
+                    error: (_, __) => const AppErrorState(
+                      message: 'Could not load recent maintenance records.',
+                    ),
                     data: (records) => records.isEmpty
                         ? const _EmptyMini(label: 'No maintenance yet')
                         : Column(
@@ -353,9 +360,8 @@ class DashboardScreen extends ConsumerWidget {
               ref.watch(activityLogsProvider).when(
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
-                    error: (error, _) => Text(
-                      'Could not load recent activity: $error',
-                      style: const TextStyle(color: AppColors.danger),
+                    error: (_, __) => const AppErrorState(
+                      message: 'Could not load recent activity.',
                     ),
                     data: (items) => items.isEmpty
                         ? const _EmptyMini(label: 'No recent activity')

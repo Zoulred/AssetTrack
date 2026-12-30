@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../shared/models/Device.dart';
 import '../../../shared/widgets/DeviceImage.dart';
@@ -57,9 +58,9 @@ class DeviceDetailsScreen extends ConsumerWidget {
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-            child: Text('Error: $e',
-                style: const TextStyle(color: AppColors.danger))),
+        error: (_, __) => const Center(
+          child: AppErrorState(message: 'Could not load device details.'),
+        ),
         data: (device) {
           if (device == null) {
             return const Center(child: Text('Device not found'));
@@ -167,8 +168,9 @@ class DeviceDetailsScreen extends ConsumerWidget {
                     child: Padding(
                         padding: EdgeInsets.all(12),
                         child: CircularProgressIndicator())),
-                error: (error, _) =>
-                    Text('Could not load assignment history: $error'),
+                error: (_, __) => const AppErrorState(
+                  message: 'Could not load assignment history.',
+                ),
                 data: (assignments) => assignments.isEmpty
                     ? Text('No assignment history',
                         style: TextStyle(color: AppColors.textSecondary))
@@ -213,7 +215,9 @@ class DeviceDetailsScreen extends ConsumerWidget {
               child: Padding(
                   padding: EdgeInsets.all(20),
                   child: CircularProgressIndicator())),
-          error: (e, _) => Text('Error: $e'),
+          error: (_, __) => const AppErrorState(
+            message: 'Could not load maintenance history.',
+          ),
           data: (records) => records.isEmpty
               ? Padding(
                   padding: EdgeInsets.all(16),
@@ -298,12 +302,11 @@ class DeviceDetailsScreen extends ConsumerWidget {
       ref.invalidate(employeesProvider);
       ref.invalidate(notificationsProvider);
     } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not update device assignment: $error'),
-          backgroundColor: AppColors.danger,
-        ));
-      }
+      AppNotifications.showError(
+        context,
+        message: 'Could not update the device assignment. Please try again.',
+        error: error,
+      );
     }
   }
 
@@ -433,10 +436,11 @@ class DeviceDetailsScreen extends ConsumerWidget {
         ref.invalidate(recentDevicesProvider);
         if (context.mounted) context.go('/devices');
       } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text('Error: $e'), backgroundColor: AppColors.danger));
-        }
+        AppNotifications.showError(
+          context,
+          message: 'Could not delete the device. Please try again.',
+          error: e,
+        );
       }
     }
   }

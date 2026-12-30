@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../authentication/providers/AuthProvider.dart';
 import '../../devices/screens/DeviceListScreen.dart';
 import '../providers/SupportProviders.dart';
@@ -40,13 +41,12 @@ class _EmployeeManagementScreenState
           Expanded(
             child: employees.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(
+              error: (_, __) => const Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    'Could not load employee accounts: $error',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.danger),
+                  padding: EdgeInsets.all(24),
+                  child: AppErrorState(
+                    message:
+                        'Could not load employee accounts. Pull down to refresh and retry.',
                   ),
                 ),
               ),
@@ -212,12 +212,11 @@ class _EmployeeManagementScreenState
       ref.invalidate(activityLogsProvider);
       ref.invalidate(currentProfileProvider);
     } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not update account: $error'),
-          backgroundColor: AppColors.danger,
-        ));
-      }
+      AppNotifications.showError(
+        context,
+        message: 'Could not update the account. Please try again.',
+        error: error,
+      );
     }
   }
 
@@ -253,9 +252,8 @@ class _EmployeeManagementScreenState
                   future: overview,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                      return Text(
-                        'Could not load employee history: ${snapshot.error}',
-                        style: TextStyle(color: AppColors.danger),
+                      return const AppErrorState(
+                        message: 'Could not load employee history.',
                       );
                     }
                     if (!snapshot.hasData) {

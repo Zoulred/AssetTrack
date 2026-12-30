@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/AppSettings.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../authentication/providers/AuthProvider.dart';
 
 final profileProvider = FutureProvider<Map<String, dynamic>?>((ref) async {
@@ -41,7 +42,9 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           profileAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Text('Error: $e'),
+            error: (_, __) => const AppErrorState(
+              message: 'Could not load your profile. Please try again.',
+            ),
             data: (p) {
               final name = p?['full_name'] ??
                   SupabaseService.currentUser?.userMetadata?['full_name'] ??
@@ -180,12 +183,12 @@ class ProfileScreen extends ConsumerWidget {
           .read(appSettingsProvider.notifier)
           .setMaintenanceAlertsEnabled(enabled);
     } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not save notification preference: $error'),
-          backgroundColor: AppColors.danger,
-        ));
-      }
+      AppNotifications.showError(
+        context,
+        message:
+            'Could not save your notification preference. Please try again.',
+        error: error,
+      );
     }
   }
 
@@ -210,12 +213,11 @@ class ProfileScreen extends ConsumerWidget {
     try {
       await ref.read(appSettingsProvider.notifier).setThemeMode(selected);
     } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not save theme preference: $error'),
-          backgroundColor: AppColors.danger,
-        ));
-      }
+      AppNotifications.showError(
+        context,
+        message: 'Could not save your theme preference. Please try again.',
+        error: error,
+      );
     }
   }
 
@@ -265,9 +267,10 @@ class ProfileScreen extends ConsumerWidget {
               if (updatedEmail.isEmpty ||
                   !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                       .hasMatch(updatedEmail)) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('Enter a valid email address'),
-                    backgroundColor: AppColors.danger));
+                AppNotifications.showError(
+                  context,
+                  message: 'Enter a valid email address.',
+                );
                 return;
               }
               try {
@@ -290,12 +293,11 @@ class ProfileScreen extends ConsumerWidget {
                   ));
                 }
               } catch (error) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text('Could not update profile: $error'),
-                    backgroundColor: AppColors.danger,
-                  ));
-                }
+                AppNotifications.showError(
+                  context,
+                  message: 'Could not update your profile. Please try again.',
+                  error: error,
+                );
               }
             },
             child: const Text('Save'),
@@ -326,9 +328,10 @@ class ProfileScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () async {
               if (ctrl.text.length < 6) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('Min 6 characters'),
-                    backgroundColor: AppColors.danger));
+                AppNotifications.showError(
+                  context,
+                  message: 'Your password must be at least 6 characters.',
+                );
                 return;
               }
               try {
@@ -340,11 +343,11 @@ class ProfileScreen extends ConsumerWidget {
                       const SnackBar(content: Text('Password updated')));
                 }
               } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('Error: $e'),
-                      backgroundColor: AppColors.danger));
-                }
+                AppNotifications.showError(
+                  context,
+                  message: 'Could not update your password. Please try again.',
+                  error: e,
+                );
               }
             },
             child: const Text('Update'),

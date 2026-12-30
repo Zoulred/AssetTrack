@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../providers/SupportProviders.dart';
 
 class SupportTicketsScreen extends ConsumerStatefulWidget {
@@ -49,13 +50,12 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
       ),
       body: tickets.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
+        error: (_, __) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'Could not load tickets: $error',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.danger),
+            padding: EdgeInsets.all(24),
+            child: AppErrorState(
+              message:
+                  'Could not load tickets. Pull down to refresh and retry.',
             ),
           ),
         ),
@@ -193,12 +193,11 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
       }
       ref.invalidate(ticketsProvider);
     } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not update ticket: $error'),
-          backgroundColor: AppColors.danger,
-        ));
-      }
+      AppNotifications.showError(
+        context,
+        message: 'Could not update the ticket. Please try again.',
+        error: error,
+      );
     }
   }
 
@@ -324,9 +323,8 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
                 const SizedBox(height: 12),
                 devices.when(
                   loading: () => const LinearProgressIndicator(),
-                  error: (error, _) => Text(
-                    'Could not load your devices: $error',
-                    style: TextStyle(color: AppColors.danger),
+                  error: (_, __) => const AppErrorState(
+                    message: 'Could not load your devices. Please try again.',
                   ),
                   data: (items) => DropdownButtonFormField<String?>(
                     initialValue: _deviceId,
@@ -418,21 +416,23 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
           );
         } catch (error) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(
-                  'Ticket submitted, but the image could not be attached: $error'),
-              backgroundColor: AppColors.danger,
-            ));
+            AppNotifications.showError(
+              context,
+              message:
+                  'Ticket submitted, but the image could not be attached. You can try again from the ticket.',
+              error: error,
+            );
           }
         }
       }
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not submit ticket: $error'),
-          backgroundColor: AppColors.danger,
-        ));
+        AppNotifications.showError(
+          context,
+          message: 'Could not submit the ticket. Please try again.',
+          error: error,
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -521,7 +521,9 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
               future: _updates,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Text('Could not load updates: ${snapshot.error}');
+                  return const AppErrorState(
+                    message: 'Could not load ticket updates.',
+                  );
                 }
                 if (!snapshot.hasData) {
                   return const Padding(
@@ -560,8 +562,10 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                                 if (urlSnapshot.hasError) {
                                   return Padding(
                                     padding: const EdgeInsets.all(12),
-                                    child: Text(
-                                        'Could not load attachment: ${urlSnapshot.error}'),
+                                    child: const AppErrorState(
+                                      message:
+                                          'Could not load this attachment.',
+                                    ),
                                   );
                                 }
                                 if (!urlSnapshot.hasData) {
@@ -691,7 +695,12 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
       ref.invalidate(ticketsProvider);
     } catch (error) {
       if (mounted) {
-        setState(() => _sendError = 'Could not send response: $error');
+        setState(() => _sendError = null);
+        AppNotifications.showError(
+          context,
+          message: 'Could not send your response. Please try again.',
+          error: error,
+        );
       }
     } finally {
       if (mounted) setState(() => _sending = false);

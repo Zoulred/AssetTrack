@@ -112,7 +112,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, __) => const SupportTicketsScreen(adminMode: true)),
           GoRoute(
               path: '/admin/requests',
-              builder: (_, __) => const AdminRequestsScreen()),
+              builder: (_, state) => AdminRequestsScreen(
+                initialTab:
+                    state.uri.queryParameters['tab'] == 'maintenance' ? 1 : 0,
+              )),
           GoRoute(
               path: '/admin/activity',
               builder: (_, __) => const ActivityLogsScreen()),

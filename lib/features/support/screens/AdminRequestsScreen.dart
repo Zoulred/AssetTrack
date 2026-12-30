@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../dashboard/screens/DashboardScreen.dart';
 import '../../devices/screens/DeviceListScreen.dart';
 import '../../maintenance/screens/MaintenanceListScreen.dart';
 import '../providers/SupportProviders.dart';
 
 class AdminRequestsScreen extends ConsumerWidget {
-  const AdminRequestsScreen({super.key});
+  const AdminRequestsScreen({super.key, this.initialTab = 0});
+
+  final int initialTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return DefaultTabController(
       length: 2,
+      initialIndex: initialTab,
       child: Scaffold(
         backgroundColor: AppColors.primaryBg,
         appBar: AppBar(
@@ -43,13 +48,12 @@ class _DeviceRequestList extends ConsumerWidget {
     final requests = ref.watch(deviceRequestsProvider);
     return requests.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(
+      error: (_, __) => const Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            'Could not load device requests: $error',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.danger),
+          padding: EdgeInsets.all(24),
+          child: AppErrorState(
+            message:
+                'Could not load device requests. Pull down to refresh and retry.',
           ),
         ),
       ),
@@ -70,7 +74,7 @@ class _DeviceRequestList extends ConsumerWidget {
                       employee is Map ? employee['full_name'] : 'Employee';
                   final status = request['status']?.toString() ?? 'pending';
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
+                    margin: const EdgeInsets.only(bottom: 14),
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
@@ -155,7 +159,8 @@ class _DeviceRequestList extends ConsumerWidget {
       ref.invalidate(deviceRequestsProvider);
       ref.invalidate(notificationsProvider);
     } catch (error) {
-      _error(context, 'Could not review request: $error');
+      _error(context, 'Could not review the request. Please try again.',
+          error: error);
     }
   }
 
@@ -197,7 +202,11 @@ class _DeviceRequestList extends ConsumerWidget {
       ref.invalidate(employeesProvider);
       ref.invalidate(notificationsProvider);
     } catch (error) {
-      _error(context, 'Could not fulfill request: $error');
+      _error(
+        context,
+        'Could not assign a device to this request. Please try again.',
+        error: error,
+      );
     }
   }
 }
@@ -210,13 +219,12 @@ class _MaintenanceRequestList extends ConsumerWidget {
     final requests = ref.watch(maintenanceRequestsProvider);
     return requests.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(
+      error: (_, __) => const Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            'Could not load maintenance requests: $error',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.danger),
+          padding: EdgeInsets.all(24),
+          child: AppErrorState(
+            message:
+                'Could not load maintenance requests. Pull down to refresh and retry.',
           ),
         ),
       ),
@@ -241,8 +249,10 @@ class _MaintenanceRequestList extends ConsumerWidget {
                   final employeeName =
                       employee is Map ? employee['full_name'] : 'Employee';
                   final status = request['status']?.toString() ?? 'pending';
+                  final scheduledDate = DateTime.tryParse(
+                      request['scheduled_date']?.toString() ?? '');
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
+                    margin: const EdgeInsets.only(bottom: 14),
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
@@ -255,6 +265,11 @@ class _MaintenanceRequestList extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text('$employeeName · $status'),
+                          if (scheduledDate != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                                'Scheduled: ${DateFormat.yMMMd().format(scheduledDate)}'),
+                          ],
                           const SizedBox(height: 8),
                           Text(request['description']?.toString() ?? ''),
                           if (request['review_notes'] != null) ...[
@@ -337,22 +352,104 @@ class _MaintenanceRequestList extends ConsumerWidget {
     Map<String, dynamic> request,
     String status,
   ) async {
-    final notes = await _reviewNotes(context, status);
+    final review =
+        status == 'approved' ? await _askMaintenanceSchedule(context) : null;
+    if (status == 'approved' && review == null) return;
+    final notes = status == 'approved'
+        ? review!.notes
+        : await _reviewNotes(context, status);
     if (notes == null) return;
     try {
       await ref.read(supportServiceProvider).reviewMaintenanceRequest(
             request['id'] as String,
             status: status,
             notes: notes,
+            scheduledDate: review?.scheduledDate,
           );
       ref.invalidate(maintenanceRequestsProvider);
       ref.invalidate(maintenanceListProvider);
       ref.invalidate(recentMaintenanceProvider);
       ref.invalidate(notificationsProvider);
     } catch (error) {
-      _error(context, 'Could not update maintenance request: $error');
+      _error(
+        context,
+        'Could not update the maintenance request. Please try again.',
+        error: error,
+      );
     }
   }
+}
+
+class _MaintenanceReview {
+  const _MaintenanceReview({
+    required this.notes,
+    required this.scheduledDate,
+  });
+
+  final String notes;
+  final DateTime scheduledDate;
+}
+
+Future<_MaintenanceReview?> _askMaintenanceSchedule(
+    BuildContext context) async {
+  final controller = TextEditingController();
+  var scheduledDate = DateUtils.dateOnly(DateTime.now());
+  final review = await showDialog<_MaintenanceReview>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: const Text('Approve & schedule maintenance'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () async {
+                final selected = await showDatePicker(
+                  context: context,
+                  initialDate: scheduledDate,
+                  firstDate: DateUtils.dateOnly(DateTime.now()),
+                  lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+                );
+                if (selected != null) {
+                  setState(() => scheduledDate = selected);
+                }
+              },
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: Text(DateFormat.yMMMd().format(scheduledDate)),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              minLines: 2,
+              maxLines: 4,
+              decoration:
+                  const InputDecoration(labelText: 'Note for the employee'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(
+              context,
+              _MaintenanceReview(
+                notes: controller.text.trim(),
+                scheduledDate: scheduledDate,
+              ),
+            ),
+            child: const Text('Approve'),
+          ),
+        ],
+      ),
+    ),
+  );
+  controller.dispose();
+  return review;
 }
 
 Future<String?> _reviewNotes(BuildContext context, String status) async {
@@ -388,11 +485,6 @@ Future<String?> _reviewNotes(BuildContext context, String status) async {
   return notes;
 }
 
-void _error(BuildContext context, String message) {
-  if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: AppColors.danger,
-    ));
-  }
+void _error(BuildContext context, String message, {Object? error}) {
+  AppNotifications.showError(context, message: message, error: error);
 }

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:it_assettrack/features/devices/screens/DeviceListScreen.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../shared/models/Device.dart';
 import '../../../shared/widgets/DeviceImage.dart';
 import '../../dashboard/screens/DashboardScreen.dart';
@@ -132,9 +133,10 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_category == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Please select a category'),
-          backgroundColor: AppColors.danger));
+      AppNotifications.showError(
+        context,
+        message: 'Please select a device category.',
+      );
       return;
     }
     setState(() => _loading = true);
@@ -213,13 +215,10 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
         context.go('/devices');
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(e.toString().replaceFirst('Exception: ', '')),
-              backgroundColor: AppColors.danger),
-        );
-      }
+      final message = e.toString().contains('Asset ID already exists')
+          ? 'An asset with this ID already exists. Please use a unique ID.'
+          : 'Could not save the device. Please try again.';
+      AppNotifications.showError(context, message: message, error: e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

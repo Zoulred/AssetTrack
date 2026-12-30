@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../shared/models/Device.dart';
 import '../../dashboard/screens/DashboardScreen.dart';
 import 'MaintenanceListScreen.dart' show maintenanceListProvider;
@@ -65,9 +66,10 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_deviceId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Please select a device'),
-          backgroundColor: AppColors.danger));
+      AppNotifications.showError(
+        context,
+        message: 'Please select a device.',
+      );
       return;
     }
     setState(() => _loading = true);
@@ -111,12 +113,11 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
         context.go('/maintenance');
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text('Error: $e'), backgroundColor: AppColors.danger),
-        );
-      }
+      AppNotifications.showError(
+        context,
+        message: 'Could not save the maintenance record. Please try again.',
+        error: e,
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -135,7 +136,9 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
           children: [
             devicesAsync.when(
               loading: () => const LinearProgressIndicator(),
-              error: (e, _) => Text('Error: $e'),
+              error: (_, __) => const AppErrorState(
+                message: 'Could not load available devices.',
+              ),
               data: (devices) => devices.isEmpty
                   ? const Text('No devices available. Add a device first.',
                       style: TextStyle(color: AppColors.danger))

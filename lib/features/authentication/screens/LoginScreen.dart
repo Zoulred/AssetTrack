@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../providers/AuthProvider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -76,10 +77,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(_friendlyError(e.toString())),
-              backgroundColor: AppColors.danger),
+        AppNotifications.showError(
+          context,
+          message: _friendlyError(e.toString()),
+          error: e,
         );
       }
     } finally {
@@ -101,13 +102,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return 'Confirm your email before signing in.';
     }
     if (normalized.contains('database error saving new user')) {
-      return 'Supabase could not create the account profile. Check the '
-          'profiles table and handle_new_user trigger.';
+      return 'We could not finish creating your account. Please try again later.';
     }
     if (normalized.contains('invalid api key')) {
-      return 'Supabase rejected the API key. Use the project publishable/anon key.';
+      return 'Sign-in is temporarily unavailable. Please contact support.';
     }
-    return message;
+    return 'We could not sign you in. Check your details and try again.';
   }
 
   Future<void> _forgotPassword() async {
@@ -139,8 +139,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   );
                 }
               } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed: $e')),
+                AppNotifications.showError(
+                  context,
+                  message:
+                      'Could not send the password reset link. Please try again.',
+                  error: e,
                 );
               }
             },

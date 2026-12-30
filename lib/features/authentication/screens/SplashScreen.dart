@@ -79,9 +79,12 @@ class _SplashScreenState extends State<SplashScreen>
       if (mounted) context.go(role == 'admin' ? '/dashboard' : '/employee');
     } catch (error) {
       if (!mounted) return;
+      debugPrint('Startup account check failed: $error');
       setState(() {
         _checkingConnection = false;
-        _startupError = error.toString();
+        _startupError = error is StateError
+            ? error.message.toString()
+            : 'Could not verify your account. Please try again.';
       });
     }
   }

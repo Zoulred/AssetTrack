@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../support/providers/SupportProviders.dart';
 
 class EmployeeDevicesScreen extends ConsumerWidget {
@@ -24,13 +25,12 @@ class EmployeeDevicesScreen extends ConsumerWidget {
       ),
       body: devices.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
+        error: (_, __) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'Could not load your assigned devices: $error',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.danger),
+            padding: EdgeInsets.all(24),
+            child: AppErrorState(
+              message:
+                  'Could not load your assigned devices. Pull down to refresh.',
             ),
           ),
         ),

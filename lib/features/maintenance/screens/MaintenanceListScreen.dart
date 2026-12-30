@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../dashboard/screens/DashboardScreen.dart';
 
 final maintenanceListProvider = FutureProvider((ref) async {
@@ -76,7 +77,12 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
               onRefresh: () async => ref.invalidate(maintenanceListProvider),
               child: async.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                error: (_, __) => const Center(
+                  child: AppErrorState(
+                    message:
+                        'Could not load maintenance records. Pull down to refresh.',
+                  ),
+                ),
                 data: (records) {
                   final filtered = records.where((r) {
                     final q = _search.toLowerCase();

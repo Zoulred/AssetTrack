@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../providers/SupportProviders.dart';
 
 class ActivityLogsScreen extends ConsumerWidget {
@@ -15,13 +16,12 @@ class ActivityLogsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Activity Logs')),
       body: logs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
+        error: (_, __) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'Could not load activity logs: $error',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.danger),
+            padding: EdgeInsets.all(24),
+            child: AppErrorState(
+              message:
+                  'Could not load activity logs. Pull down to refresh and retry.',
             ),
           ),
         ),

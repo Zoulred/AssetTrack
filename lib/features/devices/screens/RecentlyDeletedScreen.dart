@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../shared/models/Device.dart';
 import '../../dashboard/screens/DashboardScreen.dart';
 import 'DeviceListScreen.dart';
@@ -23,10 +24,13 @@ class RecentlyDeletedScreen extends ConsumerWidget {
         onRefresh: () async => ref.invalidate(recentlyDeletedProvider),
         child: deletedAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(
+          error: (_, __) => const Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text('Could not load recently deleted devices: $error'),
+              padding: EdgeInsets.all(24),
+              child: AppErrorState(
+                message:
+                    'Could not load recently deleted devices. Pull down to retry.',
+              ),
             ),
           ),
           data: (devices) => devices.isEmpty
@@ -113,14 +117,11 @@ class RecentlyDeletedScreen extends ConsumerWidget {
         );
       }
     } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Could not restore device: $error'),
-            backgroundColor: AppColors.danger,
-          ),
-        );
-      }
+      AppNotifications.showError(
+        context,
+        message: 'Could not restore the device. Please try again.',
+        error: error,
+      );
     }
   }
 }

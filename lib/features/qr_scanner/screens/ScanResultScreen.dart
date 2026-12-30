@@ -4,18 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../shared/models/Device.dart';
 import '../../../shared/widgets/DeviceImage.dart';
 import '../../dashboard/screens/DashboardScreen.dart';
 
-/// Looks up a device by QR / asset code. Never throws — returns null on failure.
 final scanLookupProvider =
     FutureProvider.family<Device?, String>((ref, code) async {
-  try {
-    return await ref.watch(deviceServiceProvider).getByAssetOrQr(code);
-  } catch (_) {
-    return null;
-  }
+  return ref.watch(deviceServiceProvider).getByAssetOrQr(code);
 });
 
 class ScanResultScreen extends ConsumerWidget {
@@ -49,7 +45,11 @@ class ScanResultScreen extends ConsumerWidget {
             ],
           ),
         ),
-        error: (_, __) => _QrContentView(code: code),
+        error: (_, __) => const Center(
+          child: AppErrorState(
+            message: 'Could not check device records. Please try again.',
+          ),
+        ),
         data: (device) => device == null
             ? _QrContentView(code: code)
             : _DeviceFoundView(device: device),
@@ -712,8 +712,9 @@ class QrContent {
   Future<void> _launchUrl(BuildContext context, String url) async {
     final uri = Uri.tryParse(url);
     if (uri == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid link')),
+      AppNotifications.showError(
+        context,
+        message: 'This link is not valid.',
       );
       return;
     }
@@ -723,14 +724,18 @@ class QrContent {
         mode: LaunchMode.externalApplication,
       );
       if (!ok && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open link')),
+        AppNotifications.showError(
+          context,
+          message:
+              'Could not open this link. Check that you have a compatible app installed.',
         );
       }
-    } catch (_) {
+    } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open link')),
+        AppNotifications.showError(
+          context,
+          message: 'Could not open this link. Please try again.',
+          error: error,
         );
       }
     }

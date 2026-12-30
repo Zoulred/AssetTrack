@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../shared/models/Device.dart';
 import '../../../shared/widgets/DeviceImage.dart';
@@ -130,9 +131,11 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
               onRefresh: () async => ref.invalidate(deviceListProvider),
               child: devicesAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                    child: Text('Error: $e',
-                        style: const TextStyle(color: AppColors.danger))),
+                error: (_, __) => const Center(
+                  child: AppErrorState(
+                    message: 'Could not load devices. Pull down to refresh.',
+                  ),
+                ),
                 data: (devices) {
                   final filtered = _apply(devices);
                   if (devices.isEmpty) return _emptyState();
@@ -311,12 +314,12 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
           );
         }
       } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text('Failed: $e'), backgroundColor: AppColors.danger),
-          );
-        }
+        AppNotifications.showError(
+          context,
+          message:
+              'Could not move the device to Recently Deleted. Please try again.',
+          error: e,
+        );
       }
     }
   }
