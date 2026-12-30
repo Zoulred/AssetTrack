@@ -276,19 +276,20 @@ class DashboardScreen extends ConsumerWidget {
 
               // Recent Devices
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Recently Added Devices',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text(
+                      'Recently Added Devices',
+                      style: AppTextStyles.title,
+                    ),
+                  ),
                   TextButton(
                     onPressed: () => context.go('/devices'),
-                    child: const Text('View All',
-                        style: TextStyle(color: AppColors.accentCyan)),
+                    child: const Text('View All'),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               ref.watch(recentDevicesProvider).when(
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
@@ -300,7 +301,7 @@ class DashboardScreen extends ConsumerWidget {
                         : Column(
                             children: devices
                                 .map((d) => Card(
-                                      margin: const EdgeInsets.only(bottom: 10),
+                                      margin: EdgeInsets.only(bottom: 10.h),
                                       child: ListTile(
                                         leading: CircleAvatar(
                                           backgroundColor: AppColors.primaryBlue
@@ -315,7 +316,7 @@ class DashboardScreen extends ConsumerWidget {
                                             '${d.assetId} • ${d.category ?? '-'}',
                                             style: TextStyle(
                                                 color: AppColors.textSecondary,
-                                                fontSize: 12)),
+                                                fontSize: 12.sp)),
                                         trailing: const Icon(
                                             Icons.chevron_right_rounded),
                                         onTap: () =>
@@ -325,12 +326,11 @@ class DashboardScreen extends ConsumerWidget {
                                 .toList(),
                           ),
                   ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               // Recent Maintenance
-              const Text('Recent Maintenance',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
+              Text('Recent Maintenance', style: AppTextStyles.title),
+              SizedBox(height: 8.h),
               ref.watch(recentMaintenanceProvider).when(
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
@@ -342,7 +342,7 @@ class DashboardScreen extends ConsumerWidget {
                         : Column(
                             children: records
                                 .map((r) => Card(
-                                      margin: const EdgeInsets.only(bottom: 10),
+                                      margin: EdgeInsets.only(bottom: 10.h),
                                       child: ListTile(
                                         leading: const CircleAvatar(
                                           backgroundColor: Color(0x33FFB020),
@@ -355,20 +355,19 @@ class DashboardScreen extends ConsumerWidget {
                                             '${r['device_name'] ?? 'Unknown'} • ${r['status']}',
                                             style: TextStyle(
                                                 color: AppColors.textSecondary,
-                                                fontSize: 12)),
+                                                fontSize: 12.sp)),
                                       ),
                                     ))
                                 .toList(),
                           ),
                   ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Recent Activity',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text('Recent Activity', style: AppTextStyles.title),
+                  ),
                   TextButton(
                     onPressed: () => context.go('/admin/activity'),
                     child: const Text('View All'),
@@ -391,7 +390,7 @@ class DashboardScreen extends ConsumerWidget {
                                       'Former user'
                                   : 'System';
                               return Card(
-                                margin: const EdgeInsets.only(bottom: 8),
+                                margin: EdgeInsets.only(bottom: 8.h),
                                 child: ListTile(
                                   leading: const Icon(Icons.history_rounded),
                                   title: Text(
@@ -405,7 +404,7 @@ class DashboardScreen extends ConsumerWidget {
                             }).toList(),
                           ),
                   ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
             ],
           ),
         ),
@@ -414,30 +413,28 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _quickAction(IconData icon, String label, VoidCallback onTap) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: AppColors.accentCyan, size: 26),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.r),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 8.h),
+        child: Column(
+          children: [
+            Container(
+              width: 52.w,
+              height: 52.h,
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(14.r),
               ),
-              const SizedBox(height: 6),
-              Text(label,
-                  style:
-                      TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                  textAlign: TextAlign.center),
-            ],
-          ),
+              child: Icon(icon, color: AppColors.accentCyan, size: 26.sp),
+            ),
+            SizedBox(height: 6.h),
+            Text(label,
+                style:
+                    TextStyle(fontSize: 11.sp, color: AppColors.textSecondary),
+                textAlign: TextAlign.center),
+          ],
         ),
       ),
     );
@@ -458,8 +455,8 @@ class DashboardScreen extends ConsumerWidget {
               : ClipOval(
                   child: Image.memory(
                     bytes,
-                    width: 40,
-                    height: 40,
+                    width: 40.w,
+                    height: 40.h,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => fallback,
                   ),
@@ -474,17 +471,19 @@ class _EmptyMini extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.inbox_rounded, color: AppColors.textSecondary),
-          const SizedBox(width: 10),
-          Text(label, style: TextStyle(color: AppColors.textSecondary)),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Text(label, style: TextStyle(color: AppColors.textSecondary)),
+          ),
         ],
       ),
     );

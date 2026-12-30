@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
@@ -39,30 +40,31 @@ class EmployeeDashboardScreen extends ConsumerWidget {
           ref.invalidate(notificationsProvider);
         },
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(20.w),
           children: [
             Text(
               'Welcome, $name',
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+              style: AppTextStyles.pageTitle.copyWith(fontSize: 24.sp),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h),
             Text(
               'Your devices and IT support, all in one place.',
               style: TextStyle(color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: _metricCard(
+            SizedBox(height: 20.h),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth < 340.w ? 1 : 2;
+                final cardWidth = (constraints.maxWidth -
+                        10.w * (columns - 1)) /
+                    columns;
+                final cards = [
+                  _metricCard(
                     'My devices',
                     devices.asData?.value.length.toString() ?? '—',
                     Icons.devices_rounded,
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _metricCard(
+                  _metricCard(
                     'Open tickets',
                     tickets.asData?.value
                             .where((ticket) => !['resolved', 'closed']
@@ -72,14 +74,7 @@ class EmployeeDashboardScreen extends ConsumerWidget {
                         '—',
                     Icons.confirmation_num_rounded,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _metricCard(
+                  _metricCard(
                     'Device requests',
                     deviceRequests.asData?.value
                             .where((request) => request['status'] == 'pending')
@@ -88,10 +83,7 @@ class EmployeeDashboardScreen extends ConsumerWidget {
                         '—',
                     Icons.laptop_chromebook_rounded,
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _metricCard(
+                  _metricCard(
                     'Maintenance requests',
                     maintenanceRequests.asData?.value
                             .where((request) => request['status'] == 'pending')
@@ -100,25 +92,29 @@ class EmployeeDashboardScreen extends ConsumerWidget {
                         '—',
                     Icons.build_rounded,
                   ),
-                ),
-              ],
+                ];
+                return Wrap(
+                  spacing: 10.w,
+                  runSpacing: 10.h,
+                  children: cards
+                      .map((card) => SizedBox(width: cardWidth, child: card))
+                      .toList(),
+                );
+              },
             ),
             if (devices.hasError ||
                 tickets.hasError ||
                 deviceRequests.hasError ||
                 maintenanceRequests.hasError) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               Text(
                 'Some dashboard information could not be loaded. Pull down to retry.',
                 style: TextStyle(color: AppColors.danger),
               ),
             ],
-            const SizedBox(height: 24),
-            const Text(
-              'Quick actions',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
+            SizedBox(height: 24.h),
+            Text('Quick actions', style: AppTextStyles.sectionTitle),
+            SizedBox(height: 10.h),
             _action(
               context,
               icon: Icons.report_problem_outlined,
@@ -147,16 +143,14 @@ class EmployeeDashboardScreen extends ConsumerWidget {
               subtitle: 'View devices assigned to you',
               onTap: () => context.go('/employee/devices'),
             ),
-            const SizedBox(height: 18),
-            const Text(
-              'Recently assigned devices',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
+            SizedBox(height: 18.h),
+            Text('Recently assigned devices',
+                style: AppTextStyles.sectionTitle),
+            SizedBox(height: 8.h),
             devices.when(
               loading: () => const Center(
                   child: Padding(
-                      padding: EdgeInsets.all(20),
+                      padding: EdgeInsets.all(20.w),
                       child: CircularProgressIndicator())),
               error: (_, __) => const AppErrorState(
                 message: 'Could not load assigned devices. Please try again.',
@@ -184,7 +178,7 @@ class EmployeeDashboardScreen extends ConsumerWidget {
                           .toList(),
                     ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             TextButton(
               onPressed: () => context.push('/notifications'),
               child: const Text('View notifications'),
@@ -198,17 +192,18 @@ class EmployeeDashboardScreen extends ConsumerWidget {
   Widget _metricCard(String title, String value, IconData icon) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, color: AppColors.accentCyan),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Text(value,
                 style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    AppTextStyles.title.copyWith(fontSize: 22.sp)),
             Text(title,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: AppTextStyles.caption
+                    .copyWith(color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -223,7 +218,7 @@ class EmployeeDashboardScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: 12.h),
       child: ListTile(
         leading: Icon(icon, color: AppColors.accentCyan),
         title: Text(title),

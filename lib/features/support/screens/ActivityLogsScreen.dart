@@ -17,10 +17,10 @@ class ActivityLogsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Activity Logs')),
       body: logs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(
+        error: (_, __) => Center(
           child: Padding(
             padding: EdgeInsets.all(24.r),
-            child: AppErrorState(
+            child: const AppErrorState(
               message:
                   'Could not load activity logs. Pull down to refresh and retry.',
             ),

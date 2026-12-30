@@ -49,10 +49,10 @@ class _DeviceRequestList extends ConsumerWidget {
     final requests = ref.watch(deviceRequestsProvider);
     return requests.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, __) => const Center(
+      error: (_, __) => Center(
         child: Padding(
           padding: EdgeInsets.all(24.r),
-          child: AppErrorState(
+          child: const AppErrorState(
             message:
                 'Could not load device requests. Pull down to refresh and retry.',
           ),
@@ -229,10 +229,10 @@ class _MaintenanceRequestList extends ConsumerWidget {
     final requests = ref.watch(maintenanceRequestsProvider);
     return requests.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, __) => const Center(
+      error: (_, __) => Center(
         child: Padding(
           padding: EdgeInsets.all(24.r),
-          child: AppErrorState(
+          child: const AppErrorState(
             message:
                 'Could not load maintenance requests. Pull down to refresh and retry.',
           ),

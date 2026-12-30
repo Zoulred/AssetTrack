@@ -120,7 +120,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: BorderRadius.all(Radius.circular(16.r)),
           side: BorderSide(
               color: dark ? AppColors.border : const Color(0xFFD7E0EC)),
         ),
@@ -134,19 +134,19 @@ class AppTheme {
         prefixIconColor: AppColors.textSecondary,
         suffixIconColor: AppColors.textSecondary,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14.r),
           borderSide: BorderSide(
               color: dark ? AppColors.border : const Color(0xFFD7E0EC)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14.r),
           borderSide: BorderSide(
               color: dark ? AppColors.border : const Color(0xFFD7E0EC)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14.r),
           borderSide:
-              const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+              BorderSide(color: AppColors.primaryBlue, width: 1.5.w),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -158,9 +158,9 @@ class AppTheme {
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: Colors.white,
           elevation: 0,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: Size.fromHeight(52.h),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
           textStyle: GoogleFonts.inter(fontWeight: FontWeight.w700),
         ),
       ),
@@ -170,7 +170,7 @@ class AppTheme {
           side: BorderSide(
               color: dark ? AppColors.border : const Color(0xFFD7E0EC)),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -180,7 +180,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.cardBg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(18)),
+          borderRadius: BorderRadius.all(Radius.circular(18.r)),
           side: BorderSide(
               color: dark ? AppColors.border : const Color(0xFFD7E0EC)),
         ),

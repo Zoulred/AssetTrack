@@ -169,7 +169,9 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption.copyWith(
-                          color: c, fontSize: 11.sp, fontWeight: FontWeight.w600)),
+                          color: c,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600)),
                 ),
               ],
             ),

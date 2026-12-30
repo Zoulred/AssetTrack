@@ -73,8 +73,8 @@ class EmployeeDevicesScreen extends ConsumerWidget {
                               '${device.status ?? 'Status not recorded'}',
                             ),
                             isThreeLine: true,
-                            trailing: Icon(Icons.chevron_right_rounded,
-                                size: 24.r),
+                            trailing:
+                                Icon(Icons.chevron_right_rounded, size: 24.r),
                             onTap: () => context.push('/device/${device.id}'),
                           ),
                         );

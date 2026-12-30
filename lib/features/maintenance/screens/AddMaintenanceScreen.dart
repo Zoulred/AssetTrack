@@ -138,87 +138,92 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
             child: ListView(
               padding: EdgeInsets.all(16.w),
               children: [
-            devicesAsync.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (_, __) => const AppErrorState(
-                message: 'Could not load available devices.',
-              ),
-              data: (devices) => devices.isEmpty
-                  ? const Text('No devices available. Add a device first.',
-                      style: TextStyle(color: AppColors.danger))
-                  : Padding(
-                      padding: EdgeInsets.only(bottom: 12.h),
-                      child: DropdownButtonFormField<String>(
-                        isExpanded: true,
-                        value: _deviceId,
-                        decoration:
-                            const InputDecoration(labelText: 'Select Device'),
-                        dropdownColor: AppColors.cardBg,
-                        items: devices
-                            .map((d) => DropdownMenuItem(
-                                value: d.id,
-                                child: Text('${d.deviceName} (${d.assetId})',
-                                    overflow: TextOverflow.ellipsis)))
-                            .toList(),
-                        onChanged: (v) => setState(() => _deviceId = v),
-                        validator: (v) => v == null ? 'Required' : null,
-                      ),
-                    ),
-            ),
-            InkWell(
-              onTap: _pickDate,
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Maintenance Date',
-                  suffixIcon: Icon(Icons.calendar_today_rounded, size: 18.r),
+                devicesAsync.when(
+                  loading: () => const LinearProgressIndicator(),
+                  error: (_, __) => const AppErrorState(
+                    message: 'Could not load available devices.',
+                  ),
+                  data: (devices) => devices.isEmpty
+                      ? const Text('No devices available. Add a device first.',
+                          style: TextStyle(color: AppColors.danger))
+                      : Padding(
+                          padding: EdgeInsets.only(bottom: 12.h),
+                          child: DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            value: _deviceId,
+                            decoration: const InputDecoration(
+                                labelText: 'Select Device'),
+                            dropdownColor: AppColors.cardBg,
+                            items: devices
+                                .map((d) => DropdownMenuItem(
+                                    value: d.id,
+                                    child: Text(
+                                        '${d.deviceName} (${d.assetId})',
+                                        overflow: TextOverflow.ellipsis)))
+                                .toList(),
+                            onChanged: (v) => setState(() => _deviceId = v),
+                            validator: (v) => v == null ? 'Required' : null,
+                          ),
+                        ),
                 ),
-                child: Text(DateFormat('MMM dd, yyyy').format(_date)),
-              ),
-            ),
-            SizedBox(height: 12.h),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              isExpanded: true,
-              value: _type,
-              decoration: const InputDecoration(labelText: 'Maintenance Type'),
-              dropdownColor: AppColors.cardBg,
-              items: _types
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
-              onChanged: (v) => setState(() => _type = v!),
-            ),
-            SizedBox(height: 12.h),
-            _field(_issue, 'Issue Description', required: true, maxLines: 3),
-            _field(_diagnosis, 'Diagnosis', maxLines: 2),
-            _field(_action, 'Action Taken', maxLines: 2),
-            _field(_parts, 'Replacement Parts'),
-            _field(_technician, 'Technician Name'),
-            _field(_cost, 'Maintenance Cost', keyboard: TextInputType.number),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              value: _status,
-              decoration:
-                  const InputDecoration(labelText: 'Maintenance Status'),
-              dropdownColor: AppColors.cardBg,
-              items: _statuses
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
-              onChanged: (v) => setState(() => _status = v!),
-            ),
-            SizedBox(height: 12.h),
-            _field(_remarks, 'Remarks', maxLines: 2),
-            SizedBox(height: 24.h),
-            ElevatedButton(
-              onPressed: _loading ? null : _save,
-              child: _loading
-                  ? const SizedBox(
-                      height: 22.h,
-                      width: 22.w,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2.r, color: Colors.white))
-                  : const Text('Save Record'),
-            ),
-            SizedBox(height: 40.h),
+                InkWell(
+                  onTap: _pickDate,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Maintenance Date',
+                      suffixIcon:
+                          Icon(Icons.calendar_today_rounded, size: 18.r),
+                    ),
+                    child: Text(DateFormat('MMM dd, yyyy').format(_date)),
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  isExpanded: true,
+                  value: _type,
+                  decoration:
+                      const InputDecoration(labelText: 'Maintenance Type'),
+                  dropdownColor: AppColors.cardBg,
+                  items: _types
+                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                      .toList(),
+                  onChanged: (v) => setState(() => _type = v!),
+                ),
+                SizedBox(height: 12.h),
+                _field(_issue, 'Issue Description',
+                    required: true, maxLines: 3),
+                _field(_diagnosis, 'Diagnosis', maxLines: 2),
+                _field(_action, 'Action Taken', maxLines: 2),
+                _field(_parts, 'Replacement Parts'),
+                _field(_technician, 'Technician Name'),
+                _field(_cost, 'Maintenance Cost',
+                    keyboard: TextInputType.number),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  value: _status,
+                  decoration:
+                      const InputDecoration(labelText: 'Maintenance Status'),
+                  dropdownColor: AppColors.cardBg,
+                  items: _statuses
+                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                      .toList(),
+                  onChanged: (v) => setState(() => _status = v!),
+                ),
+                SizedBox(height: 12.h),
+                _field(_remarks, 'Remarks', maxLines: 2),
+                SizedBox(height: 24.h),
+                ElevatedButton(
+                  onPressed: _loading ? null : _save,
+                  child: _loading
+                      ? const SizedBox(
+                          height: 22.h,
+                          width: 22.w,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.r, color: Colors.white))
+                      : const Text('Save Record'),
+                ),
+                SizedBox(height: 40.h),
               ],
             ),
           ),

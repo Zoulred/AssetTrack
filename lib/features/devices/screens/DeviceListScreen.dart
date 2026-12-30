@@ -289,8 +289,8 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
         borderRadius: BorderRadius.circular(6.r),
       ),
       child: Text(text,
-          style:
-              TextStyle(color: c, fontSize: 10.sp, fontWeight: FontWeight.w600)),
+          style: TextStyle(
+              color: c, fontSize: 10.sp, fontWeight: FontWeight.w600)),
     );
   }
 

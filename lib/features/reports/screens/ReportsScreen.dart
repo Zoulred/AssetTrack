@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
@@ -127,83 +128,75 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget _body() {
     final d = _data!;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w),
       children: [
-        // Preset chips
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: ['This Month', 'Last Month', 'This Year', 'Custom']
-                .map((p) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(p),
-                        selected: _preset == p,
-                        selectedColor: AppColors.primaryBlue,
-                        backgroundColor: AppColors.cardBg,
-                        onSelected: (_) {
-                          if (p == 'Custom') {
-                            _pickCustom();
-                          } else {
-                            _setPreset(p);
-                          }
-                        },
-                      ),
-                    ))
-                .toList(),
-          ),
+        Wrap(
+          spacing: 8.w,
+          runSpacing: 4.h,
+          children: ['This Month', 'Last Month', 'This Year', 'Custom']
+              .map((p) => ChoiceChip(
+                    label: Text(p),
+                    selected: _preset == p,
+                    selectedColor: AppColors.primaryBlue,
+                    backgroundColor: AppColors.cardBg,
+                    onSelected: (_) {
+                      if (p == 'Custom') {
+                        _pickCustom();
+                      } else {
+                        _setPreset(p);
+                      }
+                    },
+                  ))
+              .toList(),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         if (_from != null)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             decoration: BoxDecoration(
               color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12.r),
               border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
                 const Icon(Icons.date_range_rounded,
                     size: 17, color: AppColors.accentCyan),
-                const SizedBox(width: 8),
-                Text(
-                  '${DateFormat('MMM dd, yyyy').format(_from!)}'
-                  '${_to != null ? ' - ${DateFormat('MMM dd, yyyy').format(_to!)}' : ''}',
-                  style:
-                      TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: Text(
+                    '${DateFormat('MMM dd, yyyy').format(_from!)}'
+                    '${_to != null ? ' - ${DateFormat('MMM dd, yyyy').format(_to!)}' : ''}',
+                    style: AppTextStyles.caption
+                        .copyWith(color: AppColors.textSecondary),
+                  ),
                 ),
               ],
             ),
           ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20.h),
 
         // Summary cards
         _summaryGrid(d),
 
-        const SizedBox(height: 24),
-        const Text('Device Status Distribution',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
+        SizedBox(height: 24.h),
+        Text('Device Status Distribution', style: AppTextStyles.title),
+        SizedBox(height: 12.h),
         _statusPie(d),
 
-        const SizedBox(height: 24),
-        const Text('Devices by Category',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
+        SizedBox(height: 24.h),
+        Text('Devices by Category', style: AppTextStyles.title),
+        SizedBox(height: 12.h),
         _categoryBar(d),
 
-        const SizedBox(height: 24),
-        const Text('Maintenance Summary',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
+        SizedBox(height: 24.h),
+        Text('Maintenance Summary', style: AppTextStyles.title),
+        SizedBox(height: 12.h),
         _maintSummary(d),
 
-        const SizedBox(height: 24),
-        const Text('Recent Maintenance',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
+        SizedBox(height: 24.h),
+        Text('Recent Maintenance', style: AppTextStyles.title),
+        SizedBox(height: 12.h),
         _maintTable(d),
       ],
     );
@@ -217,40 +210,46 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ['Inactive', d.inactive, AppColors.textSecondary, Icons.pause_rounded],
       ['Disposed', d.disposed, AppColors.danger, Icons.delete_rounded],
     ];
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.55,
-      children: cards
-          .map((c) => Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Icon(c[3] as IconData, color: c[2] as Color, size: 20),
-                    Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth < 340.w ? 1 : 2;
+        return GridView.count(
+          crossAxisCount: columns,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10.h,
+          crossAxisSpacing: 10.w,
+          mainAxisExtent: columns == 1 ? 108.h : 112.h,
+          children: cards
+              .map((c) => Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBg,
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('${c[1]}',
-                            style: const TextStyle(
-                                fontSize: 20, fontWeight: FontWeight.bold)),
-                        Text(c[0] as String,
-                            style: TextStyle(
-                                fontSize: 11, color: AppColors.textSecondary)),
+                        Icon(c[3] as IconData,
+                            color: c[2] as Color, size: 20.sp),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${c[1]}',
+                                style: AppTextStyles.title
+                                    .copyWith(fontSize: 20.sp)),
+                            Text(c[0] as String,
+                                style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.textSecondary)),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
-              ))
-          .toList(),
+                  ))
+              .toList(),
+        );
+      },
     );
   }
 
@@ -258,45 +257,45 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final total = d.total;
     if (total == 0) return const Center(child: Text('No data'));
     return SizedBox(
-      height: 200,
+      height: 200.h,
       child: PieChart(PieChartData(
-        sectionsSpace: 2,
-        centerSpaceRadius: 40,
+        sectionsSpace: 2.r,
+        centerSpaceRadius: 40.r,
         sections: [
           PieChartSectionData(
               value: d.active.toDouble(),
               color: AppColors.success,
               title: '${d.active}',
-              radius: 55,
-              titleStyle: const TextStyle(
-                  fontSize: 12,
+              radius: 55.r,
+              titleStyle: TextStyle(
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.white)),
           PieChartSectionData(
               value: d.maintenance.toDouble(),
               color: AppColors.warning,
               title: '${d.maintenance}',
-              radius: 55,
-              titleStyle: const TextStyle(
-                  fontSize: 12,
+              radius: 55.r,
+              titleStyle: TextStyle(
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.white)),
           PieChartSectionData(
               value: d.inactive.toDouble(),
               color: AppColors.textSecondary,
               title: '${d.inactive}',
-              radius: 55,
-              titleStyle: const TextStyle(
-                  fontSize: 12,
+              radius: 55.r,
+              titleStyle: TextStyle(
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.white)),
           PieChartSectionData(
               value: d.disposed.toDouble(),
               color: AppColors.danger,
               title: '${d.disposed}',
-              radius: 55,
-              titleStyle: const TextStyle(
-                  fontSize: 12,
+              radius: 55.r,
+              titleStyle: TextStyle(
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.white)),
         ],
@@ -310,13 +309,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ..sort((a, b) => b.value.compareTo(a.value));
     final maxY = entries.first.value.toDouble() + 2;
     return SizedBox(
-      height: 220,
+      height: 220.h,
       child: BarChart(BarChartData(
         maxY: maxY,
         gridData: const FlGridData(show: true, drawVerticalLine: false),
         titlesData: FlTitlesData(
           leftTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: true, reservedSize: 30)),
+              sideTitles: SideTitles(showTitles: true, reservedSize: 30.w)),
           rightTitles:
               const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           topTitles:
@@ -324,17 +323,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           bottomTitles: AxisTitles(
               sideTitles: SideTitles(
             showTitles: true,
-            reservedSize: 60,
+            reservedSize: 60.h,
             getTitlesWidget: (value, meta) {
               final idx = value.toInt();
               if (idx >= entries.length) return const SizedBox();
               final label = entries[idx].key;
               return Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: EdgeInsets.only(top: 6.h),
                 child: Text(
                     label.length > 8 ? '${label.substring(0, 8)}…' : label,
                     style:
-                        TextStyle(fontSize: 9, color: AppColors.textSecondary),
+                        TextStyle(
+                            fontSize: 9.sp, color: AppColors.textSecondary),
                     textAlign: TextAlign.center),
               );
             },
@@ -349,8 +349,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     BarChartRodData(
                       toY: e.value.value.toDouble(),
                       color: AppColors.primaryBlue,
-                      width: 14,
-                      borderRadius: BorderRadius.circular(4),
+                      width: 14.w,
+                      borderRadius: BorderRadius.circular(4.r),
                     )
                   ],
                 ))
@@ -367,12 +367,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return Column(
       children: d.maintenanceSummary.entries
           .map((e) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: EdgeInsets.only(bottom: 8.h),
                 child: Row(
                   children: [
                     Expanded(
                         child:
-                            Text(e.key, style: const TextStyle(fontSize: 13))),
+                            Text(e.key, style: AppTextStyles.body)),
                     Text('${e.value}',
                         style: const TextStyle(
                             fontWeight: FontWeight.bold,
@@ -393,17 +393,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       children: d.maintenanceRecords
           .take(10)
           .map((r) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
+                margin: EdgeInsets.only(bottom: 8.h),
                 child: ListTile(
                   dense: true,
                   leading: const Icon(Icons.build_rounded,
                       color: AppColors.warning, size: 18),
                   title: Text(
                       '${r['device_name'] ?? '-'} • ${r['maintenance_type']}',
-                      style: const TextStyle(fontSize: 13)),
+                      style: AppTextStyles.body),
                   subtitle: Text('${r['maintenance_date']} • ${r['status']}',
                       style: TextStyle(
-                          fontSize: 11, color: AppColors.textSecondary)),
+                          fontSize: 11.sp,
+                          color: AppColors.textSecondary)),
                 ),
               ))
           .toList(),

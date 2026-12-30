@@ -80,186 +80,189 @@ class DeviceDetailsScreen extends ConsumerWidget {
         child: ListView(
           padding: EdgeInsets.all(16.w),
           children: [
-        // Image
-        Container(
-          height: 200.h,
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: d.imageUrl != null
-              ? DeviceImage(imagePath: d.imageUrl!, fallbackSize: 64)
-              : Icon(Icons.devices_rounded,
-                  size: 64.r, color: AppColors.accentCyan),
-        ),
-        SizedBox(height: 16.h),
-        Text(d.deviceName, style: AppTextStyles.pageTitle),
-        SizedBox(height: 4.h),
-        Text(d.assetId,
-            style: AppTextStyles.body.copyWith(
-                color: AppColors.accentCyan, fontWeight: FontWeight.w600)),
-        SizedBox(height: 12.h),
-        Wrap(
-          spacing: 8.w,
-          runSpacing: 8.h,
-          children: [
-            _badge(d.status ?? 'Unknown', _statusColor(d.status)),
-            _badge(d.condition ?? '-', AppColors.accentCyan),
-            _badge(d.category ?? '-', AppColors.textSecondary),
-          ],
-        ),
-        SizedBox(height: 20.h),
-
-        // Action buttons
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final actions = [
-              ElevatedButton.icon(
-                onPressed: () => _showQR(context, d),
-                icon: const Icon(Icons.qr_code_2_rounded),
-                label: const Text('QR Code'),
+            // Image
+            Container(
+              height: 200.h,
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(16.r),
               ),
-              ElevatedButton.icon(
-                onPressed: SupabaseService.currentRole == 'admin'
-                    ? () => context.push('/maintenance/add?deviceId=${d.id}')
-                    : () => context.push(
-                        '/employee/requests?new=maintenance&deviceId=${Uri.encodeQueryComponent(d.id)}'),
-                icon: const Icon(Icons.build_rounded),
-                label: Text(SupabaseService.currentRole == 'admin'
-                    ? 'Add Maintenance'
-                    : 'Request Maintenance'),
-              ),
-            ];
-            if (constraints.maxWidth < 520.w) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  actions[0],
-                  SizedBox(height: 8.h),
-                  actions[1],
-                ],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: actions[0]),
-                SizedBox(width: 12.w),
-                Expanded(child: actions[1]),
-              ],
-            );
-          },
-        ),
-        if (SupabaseService.currentRole == 'admin') ...[
-          SizedBox(height: 10.h),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => _manageAssignment(context, ref, d),
-              icon: const Icon(Icons.assignment_ind_outlined),
-              label: Text(
-                  d.assignedTo == null ? 'Assign Device' : 'Reassign Device'),
+              clipBehavior: Clip.antiAlias,
+              child: d.imageUrl != null
+                  ? DeviceImage(imagePath: d.imageUrl!, fallbackSize: 64)
+                  : Icon(Icons.devices_rounded,
+                      size: 64.r, color: AppColors.accentCyan),
             ),
-          ),
-        ],
-        SizedBox(height: 24.h),
+            SizedBox(height: 16.h),
+            Text(d.deviceName, style: AppTextStyles.pageTitle),
+            SizedBox(height: 4.h),
+            Text(d.assetId,
+                style: AppTextStyles.body.copyWith(
+                    color: AppColors.accentCyan, fontWeight: FontWeight.w600)),
+            SizedBox(height: 12.h),
+            Wrap(
+              spacing: 8.w,
+              runSpacing: 8.h,
+              children: [
+                _badge(d.status ?? 'Unknown', _statusColor(d.status)),
+                _badge(d.condition ?? '-', AppColors.accentCyan),
+                _badge(d.category ?? '-', AppColors.textSecondary),
+              ],
+            ),
+            SizedBox(height: 20.h),
 
-        _section('Device Information'),
-        _infoRow('Brand', d.brand), _infoRow('Model', d.model),
-        _infoRow('Serial Number', d.serialNumber),
-        _infoRow('Category', d.category),
-
-        _section('Hardware Specifications'),
-        _infoRow('Processor', d.processor), _infoRow('RAM', d.ram),
-        _infoRow('Storage', d.storage),
-        _infoRow('Operating System', d.operatingSystem),
-
-        _section('Assignment'),
-        _infoRow('Assigned Employee', d.assignedEmployee),
-        _infoRow('Department', d.department),
-        _infoRow('Office Location', d.location),
-        if (SupabaseService.currentRole == 'admin') ...[
-          _section('Assignment History'),
-          ref.watch(deviceAssignmentHistoryProvider(d.id)).when(
-                loading: () => const Center(
-                    child: Padding(
-                        padding: EdgeInsets.all(12.r),
-                        child: CircularProgressIndicator())),
-                error: (_, __) => const AppErrorState(
-                  message: 'Could not load assignment history.',
+            // Action buttons
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final actions = [
+                  ElevatedButton.icon(
+                    onPressed: () => _showQR(context, d),
+                    icon: const Icon(Icons.qr_code_2_rounded),
+                    label: const Text('QR Code'),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: SupabaseService.currentRole == 'admin'
+                        ? () =>
+                            context.push('/maintenance/add?deviceId=${d.id}')
+                        : () => context.push(
+                            '/employee/requests?new=maintenance&deviceId=${Uri.encodeQueryComponent(d.id)}'),
+                    icon: const Icon(Icons.build_rounded),
+                    label: Text(SupabaseService.currentRole == 'admin'
+                        ? 'Add Maintenance'
+                        : 'Request Maintenance'),
+                  ),
+                ];
+                if (constraints.maxWidth < 520.w) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      actions[0],
+                      SizedBox(height: 8.h),
+                      actions[1],
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: actions[0]),
+                    SizedBox(width: 12.w),
+                    Expanded(child: actions[1]),
+                  ],
+                );
+              },
+            ),
+            if (SupabaseService.currentRole == 'admin') ...[
+              SizedBox(height: 10.h),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _manageAssignment(context, ref, d),
+                  icon: const Icon(Icons.assignment_ind_outlined),
+                  label: Text(d.assignedTo == null
+                      ? 'Assign Device'
+                      : 'Reassign Device'),
                 ),
-                data: (assignments) => assignments.isEmpty
-                    ? Text('No assignment history',
-                        style: TextStyle(color: AppColors.textSecondary))
-                    : Column(
-                        children: assignments.map((assignment) {
-                          final employee = assignment['employee'];
-                          final name = employee is Map
-                              ? employee['full_name']?.toString() ?? 'Employee'
-                              : 'Employee';
-                          final assignedAt = DateTime.tryParse(
-                              assignment['assigned_at']?.toString() ?? '');
-                          final returnedAt = DateTime.tryParse(
-                              assignment['returned_at']?.toString() ?? '');
-                          return ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(name),
-                            subtitle: Text(
-                              'Assigned ${assignedAt == null ? '-' : DateFormat.yMMMd().format(assignedAt.toLocal())}'
-                              '${returnedAt == null ? ' · Current' : ' · Returned ${DateFormat.yMMMd().format(returnedAt.toLocal())}'}',
-                            ),
-                          );
-                        }).toList(),
-                      ),
               ),
-        ],
+            ],
+            SizedBox(height: 24.h),
 
-        _section('Timeline'),
-        _infoRow(
-            'Purchase Date',
-            d.purchaseDate != null
-                ? DateFormat('MMM dd, yyyy').format(d.purchaseDate!)
-                : null),
-        _infoRow(
-            'Warranty Expiration',
-            d.warrantyExpiration != null
-                ? DateFormat('MMM dd, yyyy').format(d.warrantyExpiration!)
-                : null),
+            _section('Device Information'),
+            _infoRow('Brand', d.brand), _infoRow('Model', d.model),
+            _infoRow('Serial Number', d.serialNumber),
+            _infoRow('Category', d.category),
 
-        _section('Maintenance History'),
-        maintAsync.when(
-          loading: () => const Center(
-              child: Padding(
-                  padding: EdgeInsets.all(20.r),
-                  child: CircularProgressIndicator())),
-          error: (_, __) => const AppErrorState(
-            message: 'Could not load maintenance history.',
-          ),
-          data: (records) => records.isEmpty
-              ? Padding(
-                  padding: EdgeInsets.all(16.r),
-                  child: Text('No maintenance records',
-                      style: TextStyle(color: AppColors.textSecondary)))
-              : Column(
-                  children: records
-                      .map((r) => Card(
-                            margin: EdgeInsets.only(bottom: 8.h),
-                            child: ListTile(
-                              leading: const Icon(Icons.build_rounded,
-                                  color: AppColors.warning),
-                              title: Text(r['maintenance_type'] ?? '-'),
-                              subtitle: Text(
-                                  '${r['maintenance_date']} • ${r['status']}\n'
-                                  '${r['issue_description'] ?? ''}',
-                                  style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: AppColors.textSecondary)),
-                              isThreeLine: true,
-                            ),
-                          ))
-                      .toList()),
-        ),
-        SizedBox(height: 40.h),
+            _section('Hardware Specifications'),
+            _infoRow('Processor', d.processor), _infoRow('RAM', d.ram),
+            _infoRow('Storage', d.storage),
+            _infoRow('Operating System', d.operatingSystem),
+
+            _section('Assignment'),
+            _infoRow('Assigned Employee', d.assignedEmployee),
+            _infoRow('Department', d.department),
+            _infoRow('Office Location', d.location),
+            if (SupabaseService.currentRole == 'admin') ...[
+              _section('Assignment History'),
+              ref.watch(deviceAssignmentHistoryProvider(d.id)).when(
+                    loading: () => const Center(
+                        child: Padding(
+                            padding: EdgeInsets.all(12.r),
+                            child: CircularProgressIndicator())),
+                    error: (_, __) => const AppErrorState(
+                      message: 'Could not load assignment history.',
+                    ),
+                    data: (assignments) => assignments.isEmpty
+                        ? Text('No assignment history',
+                            style: TextStyle(color: AppColors.textSecondary))
+                        : Column(
+                            children: assignments.map((assignment) {
+                              final employee = assignment['employee'];
+                              final name = employee is Map
+                                  ? employee['full_name']?.toString() ??
+                                      'Employee'
+                                  : 'Employee';
+                              final assignedAt = DateTime.tryParse(
+                                  assignment['assigned_at']?.toString() ?? '');
+                              final returnedAt = DateTime.tryParse(
+                                  assignment['returned_at']?.toString() ?? '');
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(name),
+                                subtitle: Text(
+                                  'Assigned ${assignedAt == null ? '-' : DateFormat.yMMMd().format(assignedAt.toLocal())}'
+                                  '${returnedAt == null ? ' · Current' : ' · Returned ${DateFormat.yMMMd().format(returnedAt.toLocal())}'}',
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                  ),
+            ],
+
+            _section('Timeline'),
+            _infoRow(
+                'Purchase Date',
+                d.purchaseDate != null
+                    ? DateFormat('MMM dd, yyyy').format(d.purchaseDate!)
+                    : null),
+            _infoRow(
+                'Warranty Expiration',
+                d.warrantyExpiration != null
+                    ? DateFormat('MMM dd, yyyy').format(d.warrantyExpiration!)
+                    : null),
+
+            _section('Maintenance History'),
+            maintAsync.when(
+              loading: () => const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(20.r),
+                      child: CircularProgressIndicator())),
+              error: (_, __) => const AppErrorState(
+                message: 'Could not load maintenance history.',
+              ),
+              data: (records) => records.isEmpty
+                  ? Padding(
+                      padding: EdgeInsets.all(16.r),
+                      child: Text('No maintenance records',
+                          style: TextStyle(color: AppColors.textSecondary)))
+                  : Column(
+                      children: records
+                          .map((r) => Card(
+                                margin: EdgeInsets.only(bottom: 8.h),
+                                child: ListTile(
+                                  leading: const Icon(Icons.build_rounded,
+                                      color: AppColors.warning),
+                                  title: Text(r['maintenance_type'] ?? '-'),
+                                  subtitle: Text(
+                                      '${r['maintenance_date']} • ${r['status']}\n'
+                                      '${r['issue_description'] ?? ''}',
+                                      style: TextStyle(
+                                          fontSize: 12.sp,
+                                          color: AppColors.textSecondary)),
+                                  isThreeLine: true,
+                                ),
+                              ))
+                          .toList()),
+            ),
+            SizedBox(height: 40.h),
           ],
         ),
       ),
@@ -349,7 +352,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
           ),
           SizedBox(width: 12.w),
           Expanded(
-            flex: 6,
+              flex: 6,
               child: Text((value == null || value.isEmpty) ? '-' : value,
                   style: AppTextStyles.caption
                       .copyWith(fontWeight: FontWeight.w500))),
@@ -361,7 +364,8 @@ class DeviceDetailsScreen extends ConsumerWidget {
   Widget _badge(String text, Color c) => Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
         decoration: BoxDecoration(
-            color: c.withOpacity(0.2), borderRadius: BorderRadius.circular(8.r)),
+            color: c.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(8.r)),
         child: Text(text,
             style: AppTextStyles.caption.copyWith(
                 color: c, fontSize: 11.sp, fontWeight: FontWeight.w600)),

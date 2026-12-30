@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,7 +39,7 @@ class ProfileScreen extends ConsumerWidget {
       backgroundColor: AppColors.primaryBg,
       appBar: AppBar(title: const Text('Profile & Settings')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16.w),
         children: [
           profileAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -55,45 +56,46 @@ class ProfileScreen extends ConsumerWidget {
               final role = p?['role'] ?? 'employee';
               return Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.w),
                   child: Row(
                     children: [
                       CircleAvatar(
-                        radius: 32,
+                        radius: 32.r,
                         backgroundColor: AppColors.primaryBlue,
                         child: Text(
                           name.isNotEmpty ? name[0].toUpperCase() : 'U',
                           style: const TextStyle(
-                              fontSize: 26,
+                              fontSize: 26.sp,
                               fontWeight: FontWeight.bold,
                               color: Colors.white),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: 16.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(name,
                                 style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.bold)),
-                            const SizedBox(height: 2),
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold)),
+                            SizedBox(height: 2.h),
                             Text(email,
                                 style: TextStyle(
                                     color: AppColors.textSecondary,
-                                    fontSize: 12)),
-                            const SizedBox(height: 6),
+                                    fontSize: 12.sp)),
+                            SizedBox(height: 6.h),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                  horizontal: 8.w, vertical: 3.h),
                               decoration: BoxDecoration(
                                   color: AppColors.accentCyan
                                       .withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(6)),
+                                  borderRadius: BorderRadius.circular(6.r)),
                               child: Text(role.toUpperCase(),
                                   style: const TextStyle(
                                       color: AppColors.accentCyan,
-                                      fontSize: 10,
+                                      fontSize: 10.sp,
                                       fontWeight: FontWeight.w600)),
                             ),
                           ],
@@ -105,7 +107,7 @@ class ProfileScreen extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20.h),
           _section('Account'),
           _item(Icons.edit_rounded, 'Edit Profile',
               () => _editProfile(context, ref)),
@@ -122,30 +124,30 @@ class ProfileScreen extends ConsumerWidget {
               () => _help(context)),
           _item(Icons.privacy_tip_outlined, 'Privacy Policy',
               () => _privacy(context)),
-          const SizedBox(height: 20),
+          SizedBox(height: 20.h),
           ElevatedButton.icon(
             onPressed: () => _logout(context, ref),
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Logout'),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: 40.h),
         ],
       ),
     );
   }
 
   Widget _section(String t) => Padding(
-        padding: const EdgeInsets.only(top: 16, bottom: 8),
+        padding: EdgeInsets.only(top: 16.h, bottom: 8.h),
         child: Text(t,
             style: const TextStyle(
-                fontSize: 13,
+                fontSize: 13.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.accentCyan)),
       );
 
   Widget _item(IconData icon, String label, VoidCallback onTap) => Card(
-        margin: const EdgeInsets.only(bottom: 8),
+        margin: EdgeInsets.only(bottom: 8.h),
         child: ListTile(
           leading: Icon(icon, color: AppColors.accentCyan),
           title: Text(label),
@@ -157,7 +159,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget _notificationPreference(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(appSettingsProvider).maintenanceAlertsEnabled;
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: EdgeInsets.only(bottom: 8.h),
       child: SwitchListTile(
         secondary: const Icon(Icons.notifications_outlined,
             color: AppColors.accentCyan),
@@ -235,6 +237,7 @@ class ProfileScreen extends ConsumerWidget {
     await showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         backgroundColor: AppColors.cardBg,
         title: const Text('Edit Profile'),
         content: Column(
@@ -244,16 +247,17 @@ class ProfileScreen extends ConsumerWidget {
               controller: nameCtrl,
               decoration: const InputDecoration(labelText: 'Full Name'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             TextField(
               controller: emailCtrl,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(labelText: 'Email'),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Text(
               'Changing your email may require confirmation from your inbox.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              style: AppTextStyles.caption
+                  .copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),

@@ -42,10 +42,10 @@ class _EmployeeManagementScreenState
           Expanded(
             child: employees.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => const Center(
+              error: (_, __) => Center(
                 child: Padding(
                   padding: EdgeInsets.all(24.r),
-                  child: AppErrorState(
+                  child: const AppErrorState(
                     message:
                         'Could not load employee accounts. Pull down to refresh and retry.',
                   ),

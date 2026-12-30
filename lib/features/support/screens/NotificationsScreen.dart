@@ -61,10 +61,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       appBar: AppBar(title: const Text('Notifications')),
       body: notifications.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(
+        error: (_, __) => Center(
           child: Padding(
             padding: EdgeInsets.all(24.r),
-            child: AppErrorState(
+            child: const AppErrorState(
               message:
                   'Could not load notifications. Pull down to refresh and retry.',
             ),

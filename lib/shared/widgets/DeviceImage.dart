@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../core/theme/AppTheme.dart';
 import '../../features/devices/services/DeviceService.dart';
 
@@ -28,9 +29,9 @@ class DeviceImage extends ConsumerWidget {
     return image.when(
       loading: () => const Center(
         child: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
+          width: 20.w,
+          height: 20.h,
+          child: CircularProgressIndicator(strokeWidth: 2.r),
         ),
       ),
       error: (_, __) => _fallback(),
@@ -43,7 +44,7 @@ class DeviceImage extends ConsumerWidget {
 
   Widget _fallback() => Icon(
         Icons.devices_rounded,
-        size: fallbackSize,
+        size: fallbackSize.r,
         color: AppColors.accentCyan,
       );
 }

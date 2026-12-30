@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/SupabaseService.dart';
 import '../../core/theme/AppTheme.dart';
@@ -33,23 +34,23 @@ class AppBottomNavigation extends StatelessWidget {
           ];
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      margin: EdgeInsets.fromLTRB(12.w, 0, 12.w, 10.h),
       decoration: BoxDecoration(
         color: AppColors.secondaryBg.withValues(alpha: 0.98),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            blurRadius: 20.r,
+            offset: Offset(0, 8.h),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 68.h,
           child: Row(
             children: [
               for (final item in items)
@@ -92,15 +93,15 @@ class AppBottomNavigation extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(item.icon, color: color, size: 24),
-          const SizedBox(height: 4),
+          Icon(item.icon, color: color, size: 24.r),
+          SizedBox(height: 4.h),
           Text(
             item.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: color,
-              fontSize: 10,
+              fontSize: 10.sp,
               fontWeight: active ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
