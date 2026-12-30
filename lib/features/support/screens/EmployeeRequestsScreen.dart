@@ -22,15 +22,11 @@ class EmployeeRequestsScreen extends ConsumerStatefulWidget {
 
 class _EmployeeRequestsScreenState
     extends ConsumerState<EmployeeRequestsScreen> {
-  bool _initialDialogShown = false;
-
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialDialogShown &&
-        (widget.initialRequestType == 'device' ||
-            widget.initialRequestType == 'maintenance')) {
-      _initialDialogShown = true;
+  void initState() {
+    super.initState();
+    if (widget.initialRequestType == 'device' ||
+        widget.initialRequestType == 'maintenance') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _showForm(
@@ -285,8 +281,9 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
     return AlertDialog(
       title:
           Text(_isDeviceRequest ? 'Request a device' : 'Request maintenance'),
-      content: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 440.w),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+      content: SizedBox(
+        width: 440.w,
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(

@@ -139,22 +139,22 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: '/notifications',
               builder: (_, __) => const NotificationsScreen()),
           GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
+          GoRoute(
+            path: '/device/:id',
+            builder: (_, state) =>
+                DeviceDetailsScreen(deviceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/edit-device/:id',
+            builder: (_, state) =>
+                AddDeviceScreen(deviceId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: '/maintenance/add',
+            builder: (_, state) => AddMaintenanceScreen(
+                preselectDeviceId: state.uri.queryParameters['deviceId']),
+          ),
         ],
-      ),
-      GoRoute(
-        path: '/device/:id',
-        builder: (_, state) =>
-            DeviceDetailsScreen(deviceId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/edit-device/:id',
-        builder: (_, state) =>
-            AddDeviceScreen(deviceId: state.pathParameters['id']),
-      ),
-      GoRoute(
-        path: '/maintenance/add',
-        builder: (_, state) => AddMaintenanceScreen(
-            preselectDeviceId: state.uri.queryParameters['deviceId']),
       ),
       GoRoute(path: '/scan', builder: (_, __) => const QrScannerScreen()),
       GoRoute(

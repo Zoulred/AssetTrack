@@ -441,36 +441,42 @@ class _MaintenanceScheduleDialogState
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Approve & schedule maintenance'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          OutlinedButton.icon(
-            onPressed: () async {
-              final selected = await showDatePicker(
-                context: context,
-                initialDate: _scheduledDate,
-                firstDate: DateUtils.dateOnly(DateTime.now()),
-                lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-              );
-              if (selected != null && mounted) {
-                setState(() => _scheduledDate = selected);
-              }
-            },
-            icon: const Icon(Icons.calendar_today_outlined),
-            label: Text(DateFormat.yMMMd().format(_scheduledDate)),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+      content: SizedBox(
+        width: 440.w,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final selected = await showDatePicker(
+                    context: context,
+                    initialDate: _scheduledDate,
+                    firstDate: DateUtils.dateOnly(DateTime.now()),
+                    lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+                  );
+                  if (selected != null && mounted) {
+                    setState(() => _scheduledDate = selected);
+                  }
+                },
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(DateFormat.yMMMd().format(_scheduledDate)),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                minLines: 2,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Note for the employee',
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 12.h),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            minLines: 2,
-            maxLines: 4,
-            decoration: const InputDecoration(
-              labelText: 'Note for the employee',
-            ),
-          ),
-        ],
+        ),
       ),
       actions: [
         TextButton(
@@ -516,13 +522,19 @@ class _ReviewNoteDialogState extends State<_ReviewNoteDialog> {
       title: Text(
         widget.status == 'rejected' ? 'Reason for rejection' : 'Review note',
       ),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        minLines: 2,
-        maxLines: 4,
-        decoration: const InputDecoration(
-          labelText: 'Note for the employee',
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+      content: SizedBox(
+        width: 440.w,
+        child: SingleChildScrollView(
+          child: TextField(
+            controller: _controller,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              labelText: 'Note for the employee',
+            ),
+          ),
         ),
       ),
       actions: [

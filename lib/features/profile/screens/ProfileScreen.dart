@@ -1,7 +1,9 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/AppSettings.dart';
@@ -9,6 +11,17 @@ import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
 import '../../authentication/providers/AuthProvider.dart';
+
+final profileImageProvider =
+    FutureProvider.family<Uint8List?, String>((ref, userId) async {
+  try {
+    return await SupabaseService.client.storage
+        .from('profile-images')
+        .download('$userId/avatar');
+  } catch (_) {
+    return null;
+  }
+});
 
 final profileProvider = FutureProvider<Map<String, dynamic>?>((ref) async {
   ref.watch(authStateProvider);
@@ -29,12 +42,58 @@ final profileProvider = FutureProvider<Map<String, dynamic>?>((ref) async {
   return data;
 });
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  bool _uploadingAvatar = false;
+
+  Future<void> _pickAndUploadAvatar() async {
+    final userId = SupabaseService.currentUser?.id;
+    if (userId == null) return;
+    final image = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 512,
+    );
+    if (image == null || !mounted) return;
+    setState(() => _uploadingAvatar = true);
+    try {
+      final bytes = await image.readAsBytes();
+      await SupabaseService.client.storage
+          .from('profile-images')
+          .uploadBinary(
+            '$userId/avatar',
+            bytes,
+            fileOptions: const FileOptions(
+              upsert: true,
+              contentType: 'image/jpeg',
+            ),
+          );
+      ref.invalidate(profileImageProvider(userId));
+    } catch (error) {
+      if (mounted) {
+        AppNotifications.showError(
+          context,
+          message: 'Could not upload profile image. Please try again.',
+          error: error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingAvatar = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
+    final userId = SupabaseService.currentUser?.id;
+    final avatarAsync =
+        userId != null ? ref.watch(profileImageProvider(userId)) : null;
     return Scaffold(
       backgroundColor: AppColors.primaryBg,
       appBar: AppBar(title: const Text('Profile & Settings')),
@@ -59,15 +118,51 @@ class ProfileScreen extends ConsumerWidget {
                   padding: EdgeInsets.all(16.w),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 32.r,
-                        backgroundColor: AppColors.primaryBlue,
-                        child: Text(
-                          name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                          style: AppTextStyles.title.copyWith(
-                            fontSize: 26.sp,
-                            color: Colors.white,
-                          ),
+                      GestureDetector(
+                        onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
+                        child: Stack(
+                          children: [
+                            CircleAvatar(
+                              radius: 32.r,
+                              backgroundColor: AppColors.primaryBlue,
+                              backgroundImage: avatarAsync?.asData?.value != null
+                                  ? MemoryImage(avatarAsync!.asData!.value!)
+                                  : null,
+                              child: avatarAsync?.asData?.value == null
+                                  ? _uploadingAvatar
+                                      ? SizedBox(
+                                          width: 20.w,
+                                          height: 20.h,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : Text(
+                                          name.isNotEmpty
+                                              ? name[0].toUpperCase()
+                                              : 'U',
+                                          style: AppTextStyles.title.copyWith(
+                                            fontSize: 26.sp,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                  : null,
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Container(
+                                padding: EdgeInsets.all(3.r),
+                                decoration: BoxDecoration(
+                                  color: AppColors.accentCyan,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(Icons.camera_alt_rounded,
+                                    size: 12.r, color: Colors.white),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       SizedBox(width: 16.w),

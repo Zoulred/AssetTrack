@@ -138,6 +138,78 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
             side: const BorderSide(color: AppColors.primaryBlue)),
       );
 
+  void _showDetail(Map<String, dynamic> r) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.cardBg,
+      isScrollControlled: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        minChildSize: 0.4,
+        maxChildSize: 0.92,
+        builder: (_, controller) => ListView(
+          controller: controller,
+          padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 32.h),
+          children: [
+            Center(
+              child: Container(
+                width: 40.w,
+                height: 4.h,
+                margin: EdgeInsets.only(bottom: 16.h),
+                decoration: BoxDecoration(
+                  color: AppColors.textSecondary.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
+              ),
+            ),
+            Text(r['device_name'] ?? 'Device', style: AppTextStyles.pageTitle),
+            SizedBox(height: 4.h),
+            Text(r['asset_id'] ?? '-',
+                style: AppTextStyles.body.copyWith(color: AppColors.accentCyan)),
+            SizedBox(height: 16.h),
+            _detailRow('Type', r['maintenance_type']),
+            _detailRow('Date', r['maintenance_date']),
+            _detailRow('Status', r['status']),
+            _detailRow('Technician', r['technician_name']),
+            _detailRow('Cost', r['maintenance_cost']?.toString()),
+            _detailRow('Issue', r['issue_description']),
+            _detailRow('Diagnosis', r['diagnosis']),
+            _detailRow('Action Taken', r['action_taken']),
+            _detailRow('Replacement Parts', r['replacement_parts']),
+            _detailRow('Remarks', r['remarks']),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _detailRow(String label, String? value) {
+    if (value == null || value.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130.w,
+            child: Text(label,
+                style: AppTextStyles.caption
+                    .copyWith(color: AppColors.textSecondary)),
+          ),
+          Expanded(
+            child: Text(value,
+                style:
+                    AppTextStyles.caption.copyWith(fontWeight: FontWeight.w500)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _card(Map<String, dynamic> r) {
     final status = r['status'] ?? 'Pending';
     final c = status == 'Completed'
@@ -147,7 +219,10 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
             : AppColors.accentCyan;
     return Card(
       margin: EdgeInsets.only(bottom: 12.h),
-      child: Padding(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16.r),
+        onTap: () => _showDetail(r),
+        child: Padding(
         padding: EdgeInsets.all(14.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,6 +309,7 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
               ),
             ],
           ],
+        ),
         ),
       ),
     );
