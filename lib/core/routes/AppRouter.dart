@@ -8,7 +8,7 @@ import '../../core/services/SupabaseService.dart';
 import '../../features/authentication/screens/LoginScreen.dart';
 import '../../features/authentication/screens/SplashScreen.dart';
 import '../../features/dashboard/screens/DashboardScreen.dart';
-import '../../features/dashboard/screens/employee_DashboardScreen.dart';
+import '../../features/dashboard/screens/EmployeeDashboardScreen.dart';
 import '../../features/dashboard/screens/MainShell.dart';
 import '../../features/devices/screens/AddDeviceScreen.dart';
 import '../../features/devices/screens/DeviceDetailsScreen.dart';
@@ -53,7 +53,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!logged) {
         return atStartup || atLogin ? null : '/login';
       }
-
+    
       final role = SupabaseService.currentRole;
       if (role == null) {
         return atStartup ? null : '/';
