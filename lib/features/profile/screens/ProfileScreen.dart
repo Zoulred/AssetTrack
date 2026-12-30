@@ -64,10 +64,10 @@ class ProfileScreen extends ConsumerWidget {
                         backgroundColor: AppColors.primaryBlue,
                         child: Text(
                           name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                          style: const TextStyle(
-                              fontSize: 26.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white),
+                          style: AppTextStyles.title.copyWith(
+                            fontSize: 26.sp,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       SizedBox(width: 16.w),
@@ -75,10 +75,12 @@ class ProfileScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(name,
-                                style: const TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.bold)),
+                            Text(
+                              name,
+                              style: AppTextStyles.title.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             SizedBox(height: 2.h),
                             Text(email,
                                 style: TextStyle(
@@ -86,17 +88,18 @@ class ProfileScreen extends ConsumerWidget {
                                     fontSize: 12.sp)),
                             SizedBox(height: 6.h),
                             Container(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                   horizontal: 8.w, vertical: 3.h),
                               decoration: BoxDecoration(
                                   color: AppColors.accentCyan
                                       .withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(6.r)),
                               child: Text(role.toUpperCase(),
-                                  style: const TextStyle(
-                                      color: AppColors.accentCyan,
-                                      fontSize: 10.sp,
-                                      fontWeight: FontWeight.w600)),
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.accentCyan,
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.w600,
+                                  )),
                             ),
                           ],
                         ),
@@ -112,7 +115,7 @@ class ProfileScreen extends ConsumerWidget {
           _item(Icons.edit_rounded, 'Edit Profile',
               () => _editProfile(context, ref)),
           _item(Icons.lock_rounded, 'Change Password',
-              () => _changePassword(context, ref)),
+              () => _changePassword(context)),
           _section('Preferences'),
           _notificationPreference(context, ref),
           _item(Icons.brightness_6_rounded, 'Dark / Light Theme',
@@ -139,11 +142,14 @@ class ProfileScreen extends ConsumerWidget {
 
   Widget _section(String t) => Padding(
         padding: EdgeInsets.only(top: 16.h, bottom: 8.h),
-        child: Text(t,
-            style: const TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.bold,
-                color: AppColors.accentCyan)),
+        child: Text(
+          t,
+          style: AppTextStyles.caption.copyWith(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.bold,
+            color: AppColors.accentCyan,
+          ),
+        ),
       );
 
   Widget _item(IconData icon, String label, VoidCallback onTap) => Card(
@@ -226,139 +232,83 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _editProfile(BuildContext context, WidgetRef ref) async {
     final userId = SupabaseService.currentUser?.id;
     if (userId == null) return;
-    final current = await ref.read(profileProvider.future);
-    final nameCtrl = TextEditingController(
-        text: current?['full_name'] ??
-            SupabaseService.currentUser?.userMetadata?['full_name'] ??
-            '');
-    final emailCtrl = TextEditingController(
-        text: SupabaseService.currentUser?.email ?? current?['email'] ?? '');
+    Map<String, dynamic>? current;
+    try {
+      current = await ref.read(profileProvider.future);
+    } catch (error) {
+      AppNotifications.showError(
+        context,
+        message: 'Could not load your profile for editing. Please try again.',
+        error: error,
+      );
+      return;
+    }
     if (!context.mounted) return;
-    await showDialog(
+
+    final initialName = current?['full_name'] ??
+        SupabaseService.currentUser?.userMetadata?['full_name'] ??
+        '';
+    final initialEmail =
+        SupabaseService.currentUser?.email ?? current?['email'] ?? '';
+    final result = await showDialog<_ProfileEditResult>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        scrollable: true,
-        backgroundColor: AppColors.cardBg,
-        title: const Text('Edit Profile'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Full Name'),
-            ),
-            SizedBox(height: 12.h),
-            TextField(
-              controller: emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              'Changing your email may require confirmation from your inbox.',
-              style: AppTextStyles.caption
-                  .copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              final updatedEmail = emailCtrl.text.trim();
-              if (updatedEmail.isEmpty ||
-                  !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                      .hasMatch(updatedEmail)) {
-                AppNotifications.showError(
-                  context,
-                  message: 'Enter a valid email address.',
-                );
-                return;
-              }
-              try {
-                final currentEmail = SupabaseService.currentUser?.email ?? '';
-                await SupabaseService.client.from('profiles').update(
-                    {'full_name': nameCtrl.text.trim()}).eq('id', userId);
-                final emailChanged =
-                    updatedEmail.toLowerCase() != currentEmail.toLowerCase();
-                if (emailChanged) {
-                  await SupabaseService.client.auth
-                      .updateUser(UserAttributes(email: updatedEmail));
-                }
-                if (context.mounted && dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                  ref.invalidate(profileProvider);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(emailChanged
-                        ? 'Profile updated. Confirm the email change from your inbox.'
-                        : 'Profile updated'),
-                  ));
-                }
-              } catch (error) {
-                AppNotifications.showError(
-                  context,
-                  message: 'Could not update your profile. Please try again.',
-                  error: error,
-                );
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
+      builder: (_) => _EditProfileDialog(
+        initialName: initialName.toString(),
+        initialEmail: initialEmail.toString(),
       ),
     );
-    nameCtrl.dispose();
-    emailCtrl.dispose();
+    if (result == null || !context.mounted) return;
+
+    try {
+      final currentEmail = SupabaseService.currentUser?.email ?? '';
+      await SupabaseService.client
+          .from('profiles')
+          .update({'full_name': result.fullName}).eq('id', userId);
+      final emailChanged =
+          result.email.toLowerCase() != currentEmail.toLowerCase();
+      if (emailChanged) {
+        await SupabaseService.client.auth
+            .updateUser(UserAttributes(email: result.email));
+      }
+      if (context.mounted) {
+        ref.invalidate(profileProvider);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(emailChanged
+              ? 'Profile updated. Confirm the email change from your inbox.'
+              : 'Profile updated'),
+        ));
+      }
+    } catch (error) {
+      AppNotifications.showError(
+        context,
+        message: 'Could not update your profile. Please try again.',
+        error: error,
+      );
+    }
   }
 
-  Future<void> _changePassword(BuildContext context, WidgetRef ref) async {
-    final ctrl = TextEditingController();
-    await showDialog(
+  Future<void> _changePassword(BuildContext context) async {
+    final password = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.cardBg,
-        title: const Text('Change Password'),
-        content: TextField(
-          controller: ctrl,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'New Password'),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (ctrl.text.length < 6) {
-                AppNotifications.showError(
-                  context,
-                  message: 'Your password must be at least 6 characters.',
-                );
-                return;
-              }
-              try {
-                await SupabaseService.client.auth
-                    .updateUser(UserAttributes(password: ctrl.text));
-                if (context.mounted && dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Password updated')));
-                }
-              } catch (e) {
-                AppNotifications.showError(
-                  context,
-                  message: 'Could not update your password. Please try again.',
-                  error: e,
-                );
-              }
-            },
-            child: const Text('Update'),
-          ),
-        ],
-      ),
+      builder: (_) => const _ChangePasswordDialog(),
     );
+    if (password == null || !context.mounted) return;
+
+    try {
+      await SupabaseService.client.auth
+          .updateUser(UserAttributes(password: password));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Password updated')),
+        );
+      }
+    } catch (error) {
+      AppNotifications.showError(
+        context,
+        message: 'Could not update your password. Please try again.',
+        error: error,
+      );
+    }
   }
 
   void _about(BuildContext context) {
@@ -457,5 +407,151 @@ class ProfileScreen extends ConsumerWidget {
       await ref.read(authServiceProvider).signOut();
       if (context.mounted) context.go('/login');
     }
+  }
+}
+
+class _ProfileEditResult {
+  const _ProfileEditResult({
+    required this.fullName,
+    required this.email,
+  });
+
+  final String fullName;
+  final String email;
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  const _EditProfileDialog({
+    required this.initialName,
+    required this.initialEmail,
+  });
+
+  final String initialName;
+  final String initialEmail;
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _nameController = TextEditingController(text: widget.initialName);
+  late final _emailController =
+      TextEditingController(text: widget.initialEmail);
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      backgroundColor: AppColors.cardBg,
+      title: const Text('Edit Profile'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _nameController,
+              decoration: const InputDecoration(labelText: 'Full Name'),
+            ),
+            SizedBox(height: 12.h),
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Email'),
+              validator: (value) {
+                if (value == null ||
+                    !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(value.trim())) {
+                  return 'Enter a valid email address';
+                }
+                return null;
+              },
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Changing your email may require confirmation from your inbox.',
+              style: AppTextStyles.caption
+                  .copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) return;
+            Navigator.of(context).pop(
+              _ProfileEditResult(
+                fullName: _nameController.text.trim(),
+                email: _emailController.text.trim(),
+              ),
+            );
+          },
+          child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog();
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.cardBg,
+      title: const Text('Change Password'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _passwordController,
+          obscureText: true,
+          decoration: const InputDecoration(labelText: 'New Password'),
+          validator: (value) => value == null || value.length < 6
+              ? 'Password must be at least 6 characters'
+              : null,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) return;
+            Navigator.of(context).pop(_passwordController.text);
+          },
+          child: const Text('Update'),
+        ),
+      ],
+    );
   }
 }

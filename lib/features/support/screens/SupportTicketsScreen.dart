@@ -51,10 +51,10 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
       ),
       body: tickets.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(
+        error: (_, __) => Center(
           child: Padding(
             padding: EdgeInsets.all(24.r),
-            child: AppErrorState(
+            child: const AppErrorState(
               message:
                   'Could not load tickets. Pull down to refresh and retry.',
             ),
@@ -205,35 +205,10 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
   }
 
   Future<String?> _askResolution(BuildContext context) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
+    return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Resolve ticket'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          minLines: 2,
-          maxLines: 4,
-          decoration: const InputDecoration(labelText: 'Resolution details'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.trim().isEmpty) return;
-              Navigator.pop(context, controller.text.trim());
-            },
-            child: const Text('Resolve'),
-          ),
-        ],
-      ),
+      builder: (_) => const _ResolutionNoteDialog(),
     );
-    controller.dispose();
-    return result;
   }
 
   Future<void> _showCreateTicket(BuildContext context, WidgetRef ref) async {
@@ -457,6 +432,50 @@ class _TicketDetailsDialog extends ConsumerStatefulWidget {
       _TicketDetailsDialogState();
 }
 
+class _ResolutionNoteDialog extends StatefulWidget {
+  const _ResolutionNoteDialog();
+
+  @override
+  State<_ResolutionNoteDialog> createState() => _ResolutionNoteDialogState();
+}
+
+class _ResolutionNoteDialogState extends State<_ResolutionNoteDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Resolve ticket'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        minLines: 2,
+        maxLines: 4,
+        decoration: const InputDecoration(labelText: 'Resolution details'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            if (_controller.text.trim().isEmpty) return;
+            Navigator.pop(context, _controller.text.trim());
+          },
+          child: const Text('Resolve'),
+        ),
+      ],
+    );
+  }
+}
+
 class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
   final _message = TextEditingController();
   bool _internal = false;
@@ -519,8 +538,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
               SizedBox(height: 12.h),
               Text(
                 'Resolution: ${widget.ticket['resolution_details']}',
-                style: AppTextStyles.body
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
               ),
             ],
             SizedBox(height: 18.h),
@@ -534,7 +552,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                   );
                 }
                 if (!snapshot.hasData) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.all(12.r),
                     child: Center(child: CircularProgressIndicator()),
                   );
@@ -578,7 +596,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                                   );
                                 }
                                 if (!urlSnapshot.hasData) {
-                                  return const Padding(
+                                  return Padding(
                                     padding: EdgeInsets.all(12.r),
                                     child: CircularProgressIndicator(),
                                   );
@@ -587,7 +605,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                                   urlSnapshot.data!,
                                   height: 180.h,
                                   fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => const Padding(
+                                  errorBuilder: (_, __, ___) => Padding(
                                     padding: EdgeInsets.all(12.r),
                                     child: Text('Attachment unavailable'),
                                   ),
@@ -618,8 +636,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                   padding: EdgeInsets.only(top: 6.h),
                   child: Text(
                     _sendError!,
-                    style: AppTextStyles.body
-                        .copyWith(color: AppColors.danger),
+                    style: AppTextStyles.body.copyWith(color: AppColors.danger),
                   ),
                 ),
               ),

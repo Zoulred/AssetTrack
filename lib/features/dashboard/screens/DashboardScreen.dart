@@ -77,12 +77,13 @@ class DashboardScreen extends ConsumerWidget {
                         Text('Hello, $name',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 24.sp, fontWeight: FontWeight.w800)),
+                            style: AppTextStyles.pageTitle
+                                .copyWith(fontWeight: FontWeight.w800)),
                         SizedBox(height: 4.h),
                         Text(DateFormat('EEEE, MMM d').format(DateTime.now()),
                             style: TextStyle(
-                                color: AppColors.textSecondary, fontSize: 12.sp)),
+                                color: AppColors.textSecondary,
+                                fontSize: 12.sp)),
                       ],
                     ),
                   ),
@@ -135,22 +136,22 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               // Stats
               statsAsync.when(
-                loading: () => const Center(
+                loading: () => Center(
                     child: Padding(
-                        padding: EdgeInsets.all(32),
-                        child: CircularProgressIndicator())),
+                        padding: EdgeInsets.all(32.w),
+                        child: const CircularProgressIndicator())),
                 error: (_, __) => const AppErrorState(
                   message: 'Could not load dashboard statistics.',
                 ),
                 data: (stats) => metricsAsync.when(
-                  loading: () => const Center(
+                  loading: () => Center(
                       child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: CircularProgressIndicator())),
+                          padding: EdgeInsets.all(24.w),
+                          child: const CircularProgressIndicator())),
                   error: (_, __) => const AppErrorState(
                     message: 'Could not load dashboard metrics.',
                   ),
@@ -163,10 +164,12 @@ class DashboardScreen extends ConsumerWidget {
                                 : 150.w;
                         final columns = (constraints.maxWidth / minCardWidth)
                             .floor()
-                            .clamp(1, 4);
+                            .clamp(1, 4)
+                            .toInt();
                         final screenHeight = MediaQuery.sizeOf(context).height;
-                        final cardHeight =
-                            (screenHeight * 0.16).clamp(112.h, 144.h);
+                        final cardHeight = (screenHeight * 0.16)
+                            .clamp(112.h, 144.h)
+                            .toDouble();
                         final cards = [
                           StatCard(
                               title: 'Total Devices',
@@ -482,7 +485,8 @@ class _EmptyMini extends StatelessWidget {
           Icon(Icons.inbox_rounded, color: AppColors.textSecondary),
           SizedBox(width: 10.w),
           Expanded(
-            child: Text(label, style: TextStyle(color: AppColors.textSecondary)),
+            child:
+                Text(label, style: TextStyle(color: AppColors.textSecondary)),
           ),
         ],
       ),

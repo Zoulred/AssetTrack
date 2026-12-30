@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +38,7 @@ class ScanResultScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               CircularProgressIndicator(),
-              SizedBox(height: 16),
+              SizedBox(height: 16.h),
               Text(
                 'Checking device records...',
                 style: TextStyle(color: AppColors.textSecondary),
@@ -69,54 +70,54 @@ class _DeviceFoundView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20.w),
       children: [
-        const SizedBox(height: 20),
-        const Center(
+        SizedBox(height: 20.h),
+        Center(
           child: Icon(
             Icons.check_circle_rounded,
             color: AppColors.success,
-            size: 80,
+            size: 80.sp,
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         Center(
           child: Text(
             'Device Found',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 20.sp,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         Container(
-          height: 160,
+          height: 160.h,
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
             border: Border.all(color: AppColors.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: device.imageUrl != null
               ? DeviceImage(imagePath: device.imageUrl!, fallbackSize: 64)
-              : const Icon(
+              : Icon(
                   Icons.devices_rounded,
-                  size: 64,
+                  size: 64.sp,
                   color: AppColors.accentCyan,
                 ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         Text(
           device.deviceName,
           style: TextStyle(
-            fontSize: 20,
+            fontSize: 20.sp,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4.h),
         Text(
           device.assetId,
           style: TextStyle(
@@ -124,28 +125,28 @@ class _DeviceFoundView extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20.h),
         _DetailRow(label: 'Category', value: device.category),
         _DetailRow(label: 'Brand', value: device.brand),
         _DetailRow(label: 'Model', value: device.model),
         _DetailRow(label: 'Status', value: device.status),
         _DetailRow(label: 'Location', value: device.location),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         ElevatedButton.icon(
           onPressed: () => context.pushReplacement('/device/${device.id}'),
           icon: const Icon(Icons.info_rounded),
           label: const Text('View Device Details'),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         OutlinedButton.icon(
           onPressed: () => context.pushReplacement('/scan'),
           icon: const Icon(Icons.qr_code_scanner_rounded),
           label: const Text('Scan Again'),
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 52),
+            minimumSize: Size(double.infinity, 52.h),
             side: const BorderSide(color: AppColors.accentCyan),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             foregroundColor: AppColors.accentCyan,
           ),
@@ -163,17 +164,17 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.symmetric(vertical: 6.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 100,
+            width: 100.w,
             child: Text(
               label,
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 13,
+                fontSize: 13.sp,
               ),
             ),
           ),
@@ -205,53 +206,53 @@ class _QrContentView extends StatelessWidget {
     final parsed = QrContent.parse(code);
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20.w),
       children: [
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         Center(
           child: Container(
-            width: 88,
-            height: 88,
+            width: 88.w,
+            height: 88.h,
             decoration: BoxDecoration(
               color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(20.r),
               border: Border.all(color: AppColors.accentCyan),
             ),
             child: Icon(
               parsed.icon,
               color: AppColors.accentCyan,
-              size: 44,
+              size: 44.sp,
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         Center(
           child: Text(
             parsed.title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 20.sp,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.h),
         Center(
           child: Text(
             parsed.subtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 13.sp,
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         ...parsed.buildDetails(context),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         _RawContentCard(code: code),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         ElevatedButton.icon(
           onPressed: () => context.pushReplacement('/scan'),
           icon: const Icon(Icons.qr_code_scanner_rounded),
@@ -270,10 +271,10 @@ class _RawContentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -285,8 +286,8 @@ class _RawContentCard extends StatelessWidget {
                 'RAW CONTENT',
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 10,
-                  letterSpacing: 1.2,
+                  fontSize: 10.sp,
+                  letterSpacing: 1.2.w,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -301,26 +302,26 @@ class _RawContentCard extends StatelessWidget {
                     ),
                   );
                 },
-                borderRadius: BorderRadius.circular(6),
-                child: const Padding(
+                borderRadius: BorderRadius.circular(6.r),
+                child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: 8.w,
+                    vertical: 4.h,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.copy_rounded,
-                        size: 14,
+                        size: 14.sp,
                         color: AppColors.accentCyan,
                       ),
-                      SizedBox(width: 4),
+                      SizedBox(width: 4.w),
                       Text(
                         'Copy',
                         style: TextStyle(
                           color: AppColors.accentCyan,
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -330,13 +331,13 @@ class _RawContentCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           SelectableText(
             code,
             style: TextStyle(
               color: AppColors.textPrimary,
               fontFamily: 'monospace',
-              fontSize: 12,
+              fontSize: 12.sp,
               height: 1.5,
             ),
           ),
@@ -595,11 +596,11 @@ class QrContent {
     void addCard(String label, String value, {bool copyable = true}) {
       widgets.add(
         Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(14),
+          margin: EdgeInsets.only(bottom: 10.h),
+          padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
@@ -613,17 +614,17 @@ class QrContent {
                       label.toUpperCase(),
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 10,
-                        letterSpacing: 1.2,
+                        fontSize: 10.sp,
+                        letterSpacing: 1.2.w,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     SelectableText(
                       value,
                       style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 14,
+                        fontSize: 14.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -633,9 +634,9 @@ class QrContent {
               if (copyable)
                 IconButton(
                   tooltip: 'Copy',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.copy_rounded,
-                    size: 18,
+                    size: 18.sp,
                     color: AppColors.accentCyan,
                   ),
                   onPressed: () {

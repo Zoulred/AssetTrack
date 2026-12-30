@@ -206,7 +206,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                 clipBehavior: Clip.antiAlias,
                 child: d.imageUrl != null
                     ? DeviceImage(imagePath: d.imageUrl!, fallbackSize: 32)
-                    : const Icon(Icons.devices_rounded,
+                    : Icon(Icons.devices_rounded,
                         size: 32.r, color: AppColors.accentCyan),
               ),
               SizedBox(width: 12.w),
@@ -228,8 +228,8 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                     Text(d.assetId,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: AppColors.accentCyan, fontSize: 11)),
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.accentCyan)),
                     SizedBox(height: 6.h),
                     Wrap(
                       spacing: 6.w,
@@ -285,7 +285,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
-        color: c.withOpacity(0.2),
+        color: c.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(6.r),
       ),
       child: Text(text,
@@ -345,7 +345,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
             padding: EdgeInsets.all(28.r),
             decoration:
                 BoxDecoration(color: AppColors.cardBg, shape: BoxShape.circle),
-            child: const Icon(Icons.inventory_2_outlined,
+            child: Icon(Icons.inventory_2_outlined,
                 size: 56.r, color: AppColors.accentCyan),
           ),
           SizedBox(height: 20.h),

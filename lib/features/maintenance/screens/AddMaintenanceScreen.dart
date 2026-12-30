@@ -150,7 +150,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                           padding: EdgeInsets.only(bottom: 12.h),
                           child: DropdownButtonFormField<String>(
                             isExpanded: true,
-                            value: _deviceId,
+                            initialValue: _deviceId,
                             decoration: const InputDecoration(
                                 labelText: 'Select Device'),
                             dropdownColor: AppColors.cardBg,
@@ -169,7 +169,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                 InkWell(
                   onTap: _pickDate,
                   child: InputDecorator(
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Maintenance Date',
                       suffixIcon:
                           Icon(Icons.calendar_today_rounded, size: 18.r),
@@ -180,8 +180,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                 SizedBox(height: 12.h),
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  isExpanded: true,
-                  value: _type,
+                  initialValue: _type,
                   decoration:
                       const InputDecoration(labelText: 'Maintenance Type'),
                   dropdownColor: AppColors.cardBg,
@@ -201,7 +200,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                     keyboard: TextInputType.number),
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: _status,
+                  initialValue: _status,
                   decoration:
                       const InputDecoration(labelText: 'Maintenance Status'),
                   dropdownColor: AppColors.cardBg,
@@ -216,7 +215,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                 ElevatedButton(
                   onPressed: _loading ? null : _save,
                   child: _loading
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 22.h,
                           width: 22.w,
                           child: CircularProgressIndicator(

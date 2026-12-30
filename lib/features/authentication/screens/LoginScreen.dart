@@ -259,7 +259,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
+                  spacing: 8.w,
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -280,12 +280,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       TextButton(
                         onPressed: _forgotPassword,
                         style: TextButton.styleFrom(
-                          minimumSize: const Size(0, 40),
+                          minimumSize: Size(0, 40.h),
                           padding: EdgeInsets.symmetric(horizontal: 8.w),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           visualDensity: VisualDensity.compact,
                         ),
-                        child: const Text(
+                        child: Text(
                           'Forgot Password?',
                           maxLines: 1,
                           softWrap: false,
@@ -300,11 +300,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ElevatedButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 22.h,
                           width: 22.w,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
+                              strokeWidth: 2.w, color: Colors.white))
                       : Text(_isSignUp ? 'Create Account' : 'Login'),
                 ),
                 SizedBox(height: 16.h),

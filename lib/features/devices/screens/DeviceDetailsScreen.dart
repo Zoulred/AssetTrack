@@ -183,7 +183,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
             if (SupabaseService.currentRole == 'admin') ...[
               _section('Assignment History'),
               ref.watch(deviceAssignmentHistoryProvider(d.id)).when(
-                    loading: () => const Center(
+                    loading: () => Center(
                         child: Padding(
                             padding: EdgeInsets.all(12.r),
                             child: CircularProgressIndicator())),
@@ -231,7 +231,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
 
             _section('Maintenance History'),
             maintAsync.when(
-              loading: () => const Center(
+              loading: () => Center(
                   child: Padding(
                       padding: EdgeInsets.all(20.r),
                       child: CircularProgressIndicator())),
@@ -247,17 +247,46 @@ class DeviceDetailsScreen extends ConsumerWidget {
                       children: records
                           .map((r) => Card(
                                 margin: EdgeInsets.only(bottom: 8.h),
-                                child: ListTile(
-                                  leading: const Icon(Icons.build_rounded,
-                                      color: AppColors.warning),
-                                  title: Text(r['maintenance_type'] ?? '-'),
-                                  subtitle: Text(
-                                      '${r['maintenance_date']} • ${r['status']}\n'
-                                      '${r['issue_description'] ?? ''}',
-                                      style: TextStyle(
-                                          fontSize: 12.sp,
-                                          color: AppColors.textSecondary)),
-                                  isThreeLine: true,
+                                child: Padding(
+                                  padding: EdgeInsets.all(12.r),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(Icons.build_rounded,
+                                              color: AppColors.warning,
+                                              size: 20.r),
+                                          SizedBox(width: 8.w),
+                                          Expanded(
+                                            child: Text(
+                                              r['maintenance_type'] ?? '-',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTextStyles.title,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 4.h),
+                                      Text(
+                                        '${r['maintenance_date']} • ${r['status']}',
+                                        style: AppTextStyles.caption.copyWith(
+                                            color: AppColors.textSecondary),
+                                      ),
+                                      if ((r['issue_description'] ?? '')
+                                          .toString()
+                                          .isNotEmpty) ...[
+                                        SizedBox(height: 6.h),
+                                        Text(
+                                          r['issue_description'].toString(),
+                                          style: AppTextStyles.body.copyWith(
+                                              color: AppColors.textSecondary),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
                               ))
                           .toList()),
@@ -301,8 +330,8 @@ class DeviceDetailsScreen extends ConsumerWidget {
                   ),
                 )),
             if (eligible.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: EdgeInsets.all(16.r),
                 child: Text('No active Employee accounts are available.'),
               ),
           ],
@@ -364,7 +393,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
   Widget _badge(String text, Color c) => Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
         decoration: BoxDecoration(
-            color: c.withOpacity(0.2),
+            color: c.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(8.r)),
         child: Text(text,
             style: AppTextStyles.caption.copyWith(

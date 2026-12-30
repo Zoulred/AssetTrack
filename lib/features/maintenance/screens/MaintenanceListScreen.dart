@@ -163,7 +163,7 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                   decoration: BoxDecoration(
-                      color: c.withOpacity(0.2),
+                      color: c.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8.r)),
                   child: Text(status,
                       maxLines: 1,
@@ -186,16 +186,28 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
               spacing: 16.w,
               runSpacing: 6.h,
               children: [
-                Icon(Icons.build_rounded,
-                    size: 14.r, color: AppColors.textSecondary),
-                Text(r['maintenance_type'] ?? '-',
-                    style: AppTextStyles.caption
-                        .copyWith(color: AppColors.textSecondary)),
-                Icon(Icons.calendar_today_rounded,
-                    size: 14.r, color: AppColors.textSecondary),
-                Text(r['maintenance_date'] ?? '-',
-                    style: AppTextStyles.caption
-                        .copyWith(color: AppColors.textSecondary)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.build_rounded,
+                        size: 14.r, color: AppColors.textSecondary),
+                    SizedBox(width: 6.w),
+                    Text(r['maintenance_type'] ?? '-',
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.textSecondary)),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.calendar_today_rounded,
+                        size: 14.r, color: AppColors.textSecondary),
+                    SizedBox(width: 6.w),
+                    Text(r['maintenance_date'] ?? '-',
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.textSecondary)),
+                  ],
+                ),
               ],
             ),
             if ((r['issue_description'] ?? '').toString().isNotEmpty) ...[
@@ -235,7 +247,7 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
                 padding: EdgeInsets.all(24.r),
                 decoration: BoxDecoration(
                     color: AppColors.cardBg, shape: BoxShape.circle),
-                child: const Icon(Icons.build_outlined,
+                child: Icon(Icons.build_outlined,
                     size: 48.r, color: AppColors.accentCyan)),
             SizedBox(height: 16.h),
             Text('No maintenance records', style: AppTextStyles.title),

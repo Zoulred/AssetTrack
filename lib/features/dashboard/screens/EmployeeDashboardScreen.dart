@@ -55,9 +55,8 @@ class EmployeeDashboardScreen extends ConsumerWidget {
             LayoutBuilder(
               builder: (context, constraints) {
                 final columns = constraints.maxWidth < 340.w ? 1 : 2;
-                final cardWidth = (constraints.maxWidth -
-                        10.w * (columns - 1)) /
-                    columns;
+                final cardWidth =
+                    (constraints.maxWidth - 10.w * (columns - 1)) / columns;
                 final cards = [
                   _metricCard(
                     'My devices',
@@ -148,10 +147,12 @@ class EmployeeDashboardScreen extends ConsumerWidget {
                 style: AppTextStyles.sectionTitle),
             SizedBox(height: 8.h),
             devices.when(
-              loading: () => const Center(
-                  child: Padding(
-                      padding: EdgeInsets.all(20.w),
-                      child: CircularProgressIndicator())),
+              loading: () => Center(
+                child: Padding(
+                  padding: EdgeInsets.all(20.w),
+                  child: const CircularProgressIndicator(),
+                ),
+              ),
               error: (_, __) => const AppErrorState(
                 message: 'Could not load assigned devices. Please try again.',
               ),
@@ -198,9 +199,7 @@ class EmployeeDashboardScreen extends ConsumerWidget {
           children: [
             Icon(icon, color: AppColors.accentCyan),
             SizedBox(height: 12.h),
-            Text(value,
-                style:
-                    AppTextStyles.title.copyWith(fontSize: 22.sp)),
+            Text(value, style: AppTextStyles.title.copyWith(fontSize: 22.sp)),
             Text(title,
                 style: AppTextStyles.caption
                     .copyWith(color: AppColors.textSecondary)),

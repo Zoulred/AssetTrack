@@ -26,7 +26,7 @@ class EmployeeDevicesScreen extends ConsumerWidget {
       ),
       body: devices.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(
+        error: (_, __) => Center(
           child: Padding(
             padding: EdgeInsets.all(24.r),
             child: AppErrorState(
@@ -59,23 +59,59 @@ class EmployeeDevicesScreen extends ConsumerWidget {
                         final device = items[index];
                         return Card(
                           margin: EdgeInsets.only(bottom: 10.h),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              radius: 24.r,
-                              child: Icon(Icons.devices_rounded, size: 24.r),
-                            ),
-                            title: Text(device.deviceName,
-                                maxLines: 1, overflow: TextOverflow.ellipsis),
-                            subtitle: Text(
-                              '${device.assetId}\n'
-                              '${device.brand ?? ''} ${device.model ?? ''}\n'
-                              '${device.condition ?? 'Condition not recorded'} · '
-                              '${device.status ?? 'Status not recorded'}',
-                            ),
-                            isThreeLine: true,
-                            trailing:
-                                Icon(Icons.chevron_right_rounded, size: 24.r),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16.r),
                             onTap: () => context.push('/device/${device.id}'),
+                            child: Padding(
+                              padding: EdgeInsets.all(14.r),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 24.r,
+                                    child:
+                                        Icon(Icons.devices_rounded, size: 24.r),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(device.deviceName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTextStyles.title),
+                                        Text(device.assetId,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTextStyles.caption
+                                                .copyWith(
+                                                    color:
+                                                        AppColors.accentCyan)),
+                                        Text(
+                                          '${device.brand ?? ''} ${device.model ?? ''}'
+                                              .trim(),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.caption.copyWith(
+                                              color: AppColors.textSecondary),
+                                        ),
+                                        Text(
+                                          '${device.condition ?? 'Condition not recorded'} · '
+                                          '${device.status ?? 'Status not recorded'}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.caption.copyWith(
+                                              color: AppColors.textSecondary),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  Icon(Icons.chevron_right_rounded, size: 24.r),
+                                ],
+                              ),
+                            ),
                           ),
                         );
                       },

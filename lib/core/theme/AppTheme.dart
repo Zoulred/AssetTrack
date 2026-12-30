@@ -145,8 +145,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14.r),
-          borderSide:
-              BorderSide(color: AppColors.primaryBlue, width: 1.5.w),
+          borderSide: BorderSide(color: AppColors.primaryBlue, width: 1.5.w),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -158,7 +157,7 @@ class AppTheme {
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: Colors.white,
           elevation: 0,
-          minimumSize: Size.fromHeight(52.h),
+          minimumSize: Size.fromHeight(52.h.clamp(48.0, 56.0).toDouble()),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
           textStyle: GoogleFonts.inter(fontWeight: FontWeight.w700),

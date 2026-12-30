@@ -39,7 +39,7 @@ class OfflineConnectionScreen extends StatelessWidget {
                               color: AppColors.danger.withValues(alpha: 0.55),
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.wifi_off_rounded,
                             size: 42.r,
                             color: AppColors.danger,
@@ -69,7 +69,7 @@ class OfflineConnectionScreen extends StatelessWidget {
                           child: ElevatedButton.icon(
                             onPressed: checking ? null : onRetry,
                             icon: checking
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 20.w,
                                     height: 20.h,
                                     child: CircularProgressIndicator(

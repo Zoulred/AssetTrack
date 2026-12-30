@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/theme/AppTheme.dart';
@@ -107,114 +109,127 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
           ),
         ],
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Camera preview
-          MobileScanner(
-            controller: _controller,
-            onDetect: _onDetect,
-            errorBuilder: (context, error, child) {
-              _cameraError ??= _describeError(error);
-              return _permissionOrErrorView(error);
-            },
-          ),
-
-          // Dim overlay with cutout frame
-          IgnorePointer(
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                Colors.black.withOpacity(0.55),
-                BlendMode.srcOut,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final frameSize = math.min(
+            250.w,
+            math.min(
+              constraints.maxWidth * 0.78,
+              constraints.maxHeight * 0.32,
+            ),
+          );
+          final hintBottom = constraints.maxHeight < 420.h ? 12.h : 56.h;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // Camera preview
+              MobileScanner(
+                controller: _controller,
+                onDetect: _onDetect,
+                errorBuilder: (context, error, child) {
+                  _cameraError ??= _describeError(error);
+                  return _permissionOrErrorView(error);
+                },
               ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                      backgroundBlendMode: BlendMode.dstOut,
-                    ),
+
+              // Dim overlay with cutout frame
+              IgnorePointer(
+                child: ColorFiltered(
+                  colorFilter: ColorFilter.mode(
+                    Colors.black.withOpacity(0.55),
+                    BlendMode.srcOut,
                   ),
-                  Center(
-                    child: Container(
-                      width: 250,
-                      height: 250,
-                      decoration: BoxDecoration(
-                        color: Colors.black,
-                        borderRadius: BorderRadius.circular(16),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Container(
+                        decoration: const BoxDecoration(
+                          color: Colors.black,
+                          backgroundBlendMode: BlendMode.dstOut,
+                        ),
                       ),
+                      Center(
+                        child: Container(
+                          width: frameSize,
+                          height: frameSize,
+                          decoration: BoxDecoration(
+                            color: Colors.black,
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Accent frame
+              Center(
+                child: Container(
+                  width: frameSize,
+                  height: frameSize,
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: AppColors.accentCyan,
+                      width: 3.w,
+                    ),
+                    borderRadius: BorderRadius.circular(16.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.accentCyan.withOpacity(0.25),
+                        blurRadius: 16.r,
+                        spreadRadius: 1.r,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Corner brackets
+              Center(
+                child: SizedBox(
+                  width: frameSize,
+                  height: frameSize,
+                  child: CustomPaint(
+                    painter: _CornerBracketPainter(
+                      color: AppColors.accentCyan,
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-
-          // Accent frame
-          Center(
-            child: Container(
-              width: 250,
-              height: 250,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: AppColors.accentCyan,
-                  width: 3,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.accentCyan.withOpacity(0.25),
-                    blurRadius: 16,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Corner brackets
-          Center(
-            child: SizedBox(
-              width: 250,
-              height: 250,
-              child: CustomPaint(
-                painter: _CornerBracketPainter(
-                  color: AppColors.accentCyan,
                 ),
               ),
-            ),
-          ),
 
-          // Hint
-          Positioned(
-            bottom: 56,
-            left: 0,
-            right: 0,
-            child: Column(
-              children: const [
-                Icon(
-                  Icons.qr_code_scanner_rounded,
-                  color: AppColors.accentCyan,
-                  size: 40,
+              // Hint
+              Positioned(
+                bottom: hintBottom,
+                left: 0,
+                right: 0,
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.qr_code_scanner_rounded,
+                      color: AppColors.accentCyan,
+                      size: 40.sp,
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      'Align QR code within the frame',
+                      style: TextStyle(color: Colors.white, fontSize: 14.sp),
+                    ),
+                    SizedBox(height: 6.h),
+                    Text(
+                      'It scans automatically — no need to press anything',
+                      style: TextStyle(
+                        color: Colors.white60,
+                        fontSize: 12.sp,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-                SizedBox(height: 12),
-                Text(
-                  'Align QR code within the frame',
-                  style: TextStyle(color: Colors.white, fontSize: 14),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'It scans automatically — no need to press anything',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -225,48 +240,50 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
     return Container(
       color: Colors.black,
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(24.w),
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isPermission
-                  ? Icons.camera_alt_outlined
-                  : Icons.error_outline_rounded,
-              color: AppColors.accentCyan,
-              size: 72,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              isPermission ? 'Camera permission required' : 'Camera error',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isPermission
+                    ? Icons.camera_alt_outlined
+                    : Icons.error_outline_rounded,
+                color: AppColors.accentCyan,
+                size: 72.sp,
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isPermission
-                  ? 'Please allow camera access in your device settings to scan QR codes.'
-                  : _describeError(error),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () async {
-                if (isPermission) {
-                  // Opens app settings on most platforms.
-                  await _controller.start();
-                }
-                setState(() => _cameraError = null);
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try Again'),
-            ),
-          ],
+              SizedBox(height: 16.h),
+              Text(
+                isPermission ? 'Camera permission required' : 'Camera error',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                isPermission
+                    ? 'Please allow camera access in your device settings to scan QR codes.'
+                    : _describeError(error),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, fontSize: 13.sp),
+              ),
+              SizedBox(height: 24.h),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  if (isPermission) {
+                    // Opens app settings on most platforms.
+                    await _controller.start();
+                  }
+                  setState(() => _cameraError = null);
+                },
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Try Again'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -294,17 +311,17 @@ class _CornerBracketPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final p = Paint()
       ..color = color
-      ..strokeWidth = 4
+      ..strokeWidth = 4.r
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
-    const len = 26.0;
+    final len = 26.r;
     final w = size.width;
     final h = size.height;
 
     // Top-left
-    canvas.drawLine(const Offset(0, len), Offset.zero, p);
-    canvas.drawLine(Offset.zero, const Offset(len, 0), p);
+    canvas.drawLine(Offset(0, len), Offset.zero, p);
+    canvas.drawLine(Offset.zero, Offset(len, 0), p);
 
     // Top-right
     canvas.drawLine(Offset(w - len, 0), Offset(w, 0), p);

@@ -131,8 +131,7 @@ class _DeviceRequestList extends ConsumerWidget {
                               child: ElevatedButton.icon(
                                 onPressed: () =>
                                     _fulfill(context, ref, request),
-                                icon:
-                                    const Icon(Icons.assignment_ind_outlined),
+                                icon: const Icon(Icons.assignment_ind_outlined),
                                 label: const Text(
                                   'Assign an available device',
                                   textAlign: TextAlign.center,
@@ -402,79 +401,129 @@ class _MaintenanceReview {
 
 Future<_MaintenanceReview?> _askMaintenanceSchedule(
     BuildContext context) async {
-  final controller = TextEditingController();
-  var scheduledDate = DateUtils.dateOnly(DateTime.now());
-  final review = await showDialog<_MaintenanceReview>(
+  return showDialog<_MaintenanceReview>(
     context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
-        title: const Text('Approve & schedule maintenance'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            OutlinedButton.icon(
-              onPressed: () async {
-                final selected = await showDatePicker(
-                  context: context,
-                  initialDate: scheduledDate,
-                  firstDate: DateUtils.dateOnly(DateTime.now()),
-                  lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-                );
-                if (selected != null) {
-                  setState(() => scheduledDate = selected);
-                }
-              },
-              icon: const Icon(Icons.calendar_today_outlined),
-              label: Text(DateFormat.yMMMd().format(scheduledDate)),
-            ),
-            SizedBox(height: 12.h),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              minLines: 2,
-              maxLines: 4,
-              decoration:
-                  const InputDecoration(labelText: 'Note for the employee'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(
-              context,
-              _MaintenanceReview(
-                notes: controller.text.trim(),
-                scheduledDate: scheduledDate,
-              ),
-            ),
-            child: const Text('Approve'),
-          ),
-        ],
-      ),
-    ),
+    builder: (_) => const _MaintenanceScheduleDialog(),
   );
-  controller.dispose();
-  return review;
 }
 
 Future<String?> _reviewNotes(BuildContext context, String status) async {
-  final controller = TextEditingController();
-  final notes = await showDialog<String>(
+  return showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
-      title:
-          Text(status == 'rejected' ? 'Reason for rejection' : 'Review note'),
+    builder: (_) => _ReviewNoteDialog(status: status),
+  );
+}
+
+void _error(BuildContext context, String message, {Object? error}) {
+  AppNotifications.showError(context, message: message, error: error);
+}
+
+class _MaintenanceScheduleDialog extends StatefulWidget {
+  const _MaintenanceScheduleDialog();
+
+  @override
+  State<_MaintenanceScheduleDialog> createState() =>
+      _MaintenanceScheduleDialogState();
+}
+
+class _MaintenanceScheduleDialogState
+    extends State<_MaintenanceScheduleDialog> {
+  final _controller = TextEditingController();
+  DateTime _scheduledDate = DateUtils.dateOnly(DateTime.now());
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Approve & schedule maintenance'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () async {
+              final selected = await showDatePicker(
+                context: context,
+                initialDate: _scheduledDate,
+                firstDate: DateUtils.dateOnly(DateTime.now()),
+                lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+              );
+              if (selected != null && mounted) {
+                setState(() => _scheduledDate = selected);
+              }
+            },
+            icon: const Icon(Icons.calendar_today_outlined),
+            label: Text(DateFormat.yMMMd().format(_scheduledDate)),
+          ),
+          SizedBox(height: 12.h),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              labelText: 'Note for the employee',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(
+            context,
+            _MaintenanceReview(
+              notes: _controller.text.trim(),
+              scheduledDate: _scheduledDate,
+            ),
+          ),
+          child: const Text('Approve'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReviewNoteDialog extends StatefulWidget {
+  const _ReviewNoteDialog({required this.status});
+
+  final String status;
+
+  @override
+  State<_ReviewNoteDialog> createState() => _ReviewNoteDialogState();
+}
+
+class _ReviewNoteDialogState extends State<_ReviewNoteDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        widget.status == 'rejected' ? 'Reason for rejection' : 'Review note',
+      ),
       content: TextField(
-        controller: controller,
+        controller: _controller,
         autofocus: true,
         minLines: 2,
         maxLines: 4,
-        decoration: const InputDecoration(labelText: 'Note for the employee'),
+        decoration: const InputDecoration(
+          labelText: 'Note for the employee',
+        ),
       ),
       actions: [
         TextButton(
@@ -483,18 +532,15 @@ Future<String?> _reviewNotes(BuildContext context, String status) async {
         ),
         ElevatedButton(
           onPressed: () {
-            if (status == 'rejected' && controller.text.trim().isEmpty) return;
-            Navigator.pop(context, controller.text.trim());
+            if (widget.status == 'rejected' &&
+                _controller.text.trim().isEmpty) {
+              return;
+            }
+            Navigator.pop(context, _controller.text.trim());
           },
           child: const Text('Continue'),
         ),
       ],
-    ),
-  );
-  controller.dispose();
-  return notes;
-}
-
-void _error(BuildContext context, String message, {Object? error}) {
-  AppNotifications.showError(context, message: message, error: error);
+    );
+  }
 }

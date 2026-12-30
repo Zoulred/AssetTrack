@@ -231,9 +231,9 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
     if (isEdit && _accessDenied) {
       return Scaffold(
         appBar: AppBar(title: const Text('Edit Device')),
-        body: const Center(
+        body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: EdgeInsets.all(24.r),
             child: Text('Only an Admin can edit company devices.'),
           ),
         ),
@@ -361,7 +361,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(labelText: label),
         dropdownColor: AppColors.cardBg,
         items: options

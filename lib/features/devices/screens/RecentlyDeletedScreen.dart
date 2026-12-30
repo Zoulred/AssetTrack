@@ -25,9 +25,9 @@ class RecentlyDeletedScreen extends ConsumerWidget {
         onRefresh: () async => ref.invalidate(recentlyDeletedProvider),
         child: deletedAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => const Center(
+          error: (_, __) => Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.all(24.r),
               child: AppErrorState(
                 message:
                     'Could not load recently deleted devices. Pull down to retry.',
@@ -85,22 +85,53 @@ class RecentlyDeletedScreen extends ConsumerWidget {
 
     return Card(
       margin: EdgeInsets.only(bottom: 10.h),
-      child: ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: Color(0x33FF5252),
-          child: Icon(Icons.devices_rounded, color: AppColors.danger),
-        ),
-        title: Text(device.deviceName,
-            maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          '${device.assetId}\n'
-          'Deleted ${deletedAt == null ? 'recently' : DateFormat.yMMMd().add_jm().format(deletedAt.toLocal())}'
-          '\n$remainingText',
-        ),
-        isThreeLine: true,
-        trailing: TextButton(
-          onPressed: () => _restore(context, ref, device),
-          child: const Text('Restore'),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 24.r,
+              backgroundColor: const Color(0x33FF5252),
+              child: Icon(Icons.devices_rounded,
+                  color: AppColors.danger, size: 24.r),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(device.deviceName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.title),
+                  Text(device.assetId,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.accentCyan)),
+                  Text(
+                    'Deleted ${deletedAt == null ? 'recently' : DateFormat.yMMMd().add_jm().format(deletedAt.toLocal())}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption
+                        .copyWith(color: AppColors.textSecondary),
+                  ),
+                  Text(
+                    remainingText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption
+                        .copyWith(color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 4.w),
+            TextButton(
+              onPressed: () => _restore(context, ref, device),
+              child: const Text('Restore'),
+            ),
+          ],
         ),
       ),
     );

@@ -111,7 +111,7 @@ class _SplashScreenState extends State<SplashScreen>
       body: SafeArea(
         child: _startupError != null
             ? Center(
-                child: Padding(
+                child: SingleChildScrollView(
                   padding: EdgeInsets.all(32.w),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -136,11 +136,12 @@ class _SplashScreenState extends State<SplashScreen>
               )
             : _checkingConnection
                 ? Center(
-                    child: FadeTransition(
-                      opacity: _ctrl,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                    child: SingleChildScrollView(
+                      child: FadeTransition(
+                        opacity: _ctrl,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
                           ScaleTransition(
                             scale: _ctrl,
                             child: Container(
@@ -191,11 +192,12 @@ class _SplashScreenState extends State<SplashScreen>
                             ),
                           ),
                           SizedBox(height: 40.h),
-                          const CircularProgressIndicator(
-                            color: AppColors.accentCyan,
-                            strokeWidth: 2.w,
-                          ),
-                        ],
+                            CircularProgressIndicator(
+                              color: AppColors.accentCyan,
+                              strokeWidth: 2.w,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   )

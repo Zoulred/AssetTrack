@@ -27,7 +27,7 @@ class DeviceImage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final image = ref.watch(deviceImageProvider(imagePath));
     return image.when(
-      loading: () => const Center(
+      loading: () => Center(
         child: SizedBox(
           width: 20.w,
           height: 20.h,

@@ -160,8 +160,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.date_range_rounded,
-                    size: 17, color: AppColors.accentCyan),
+                Icon(Icons.date_range_rounded,
+                    size: 17.sp, color: AppColors.accentCyan),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
@@ -213,41 +213,43 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth < 340.w ? 1 : 2;
-        return GridView.count(
-          crossAxisCount: columns,
+        return GridView.builder(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: 10.h,
+            crossAxisSpacing: 10.w,
+            mainAxisExtent: columns == 1 ? 108.h : 112.h,
+          ),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10.h,
-          crossAxisSpacing: 10.w,
-          mainAxisExtent: columns == 1 ? 108.h : 112.h,
-          children: cards
-              .map((c) => Container(
-                    padding: EdgeInsets.all(12.w),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBg,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Icon(c[3] as IconData,
-                            color: c[2] as Color, size: 20.sp),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${c[1]}',
-                                style: AppTextStyles.title
-                                    .copyWith(fontSize: 20.sp)),
-                            Text(c[0] as String,
-                                style: AppTextStyles.caption.copyWith(
-                                    color: AppColors.textSecondary)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ))
-              .toList(),
+          itemCount: cards.length,
+          itemBuilder: (context, index) {
+            final c = cards[index];
+            return Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(c[3] as IconData, color: c[2] as Color, size: 20.sp),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${c[1]}',
+                          style: AppTextStyles.title.copyWith(fontSize: 20.sp)),
+                      Text(c[0] as String,
+                          style: AppTextStyles.caption
+                              .copyWith(color: AppColors.textSecondary)),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
@@ -314,8 +316,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         maxY: maxY,
         gridData: const FlGridData(show: true, drawVerticalLine: false),
         titlesData: FlTitlesData(
-          leftTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: true, reservedSize: 30.w)),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(showTitles: true, reservedSize: 30.w),
+          ),
           rightTitles:
               const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           topTitles:
@@ -332,9 +335,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 padding: EdgeInsets.only(top: 6.h),
                 child: Text(
                     label.length > 8 ? '${label.substring(0, 8)}…' : label,
-                    style:
-                        TextStyle(
-                            fontSize: 9.sp, color: AppColors.textSecondary),
+                    style: TextStyle(
+                        fontSize: 9.sp, color: AppColors.textSecondary),
                     textAlign: TextAlign.center),
               );
             },
@@ -370,9 +372,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 padding: EdgeInsets.only(bottom: 8.h),
                 child: Row(
                   children: [
-                    Expanded(
-                        child:
-                            Text(e.key, style: AppTextStyles.body)),
+                    Expanded(child: Text(e.key, style: AppTextStyles.body)),
                     Text('${e.value}',
                         style: const TextStyle(
                             fontWeight: FontWeight.bold,
@@ -396,15 +396,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 margin: EdgeInsets.only(bottom: 8.h),
                 child: ListTile(
                   dense: true,
-                  leading: const Icon(Icons.build_rounded,
-                      color: AppColors.warning, size: 18),
+                  leading: Icon(Icons.build_rounded,
+                      color: AppColors.warning, size: 18.sp),
                   title: Text(
                       '${r['device_name'] ?? '-'} • ${r['maintenance_type']}',
                       style: AppTextStyles.body),
                   subtitle: Text('${r['maintenance_date']} • ${r['status']}',
                       style: TextStyle(
-                          fontSize: 11.sp,
-                          color: AppColors.textSecondary)),
+                          fontSize: 11.sp, color: AppColors.textSecondary)),
                 ),
               ))
           .toList(),
