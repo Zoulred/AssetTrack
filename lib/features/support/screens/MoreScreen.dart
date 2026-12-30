@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
 
@@ -34,13 +35,18 @@ class MoreScreen extends ConsumerWidget {
       backgroundColor: AppColors.primaryBg,
       appBar: AppBar(title: const Text('More')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16.r),
         children: items
             .map((item) => Card(
-                  margin: const EdgeInsets.only(bottom: 12),
+                  margin: EdgeInsets.only(bottom: 12.h),
                   child: ListTile(
                     leading: Icon(item.icon, color: AppColors.accentCyan),
-                    title: Text(item.title),
+                    title: Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.title,
+                    ),
                     subtitle: Text(item.description),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push(item.route),

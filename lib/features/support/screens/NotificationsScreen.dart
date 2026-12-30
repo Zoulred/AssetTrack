@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -62,7 +63,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: EdgeInsets.all(24.r),
             child: AppErrorState(
               message:
                   'Could not load notifications. Pull down to refresh and retry.',
@@ -71,13 +72,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ),
         data: (items) => items.isEmpty
             ? Center(
-                child: Text('You have no notifications.',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                child: Text(
+                  'You have no notifications.',
+                  style: AppTextStyles.body
+                      .copyWith(color: AppColors.textSecondary),
+                ),
               )
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(notificationsProvider),
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.r),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final notification = items[index];
@@ -89,7 +93,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             .add_jm()
                             .format(createdAt.toLocal());
                     return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
+                      margin: EdgeInsets.only(bottom: 12.h),
                       child: ListTile(
                         leading: Icon(
                           notification['is_read'] == true
@@ -99,7 +103,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               ? AppColors.textSecondary
                               : AppColors.accentCyan,
                         ),
-                        title: Text(notification['title']?.toString() ?? ''),
+                        title: Text(
+                          notification['title']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.title,
+                        ),
                         subtitle: Text(
                           '${notification['message'] ?? ''}\n$date',
                         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../theme/AppTheme.dart';
 
@@ -22,31 +23,32 @@ class AppNotifications {
           backgroundColor: Colors.transparent,
           elevation: 0,
           padding: EdgeInsets.zero,
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
           duration: const Duration(seconds: 5),
           content: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.danger.withValues(alpha: 0.65)),
+              borderRadius: BorderRadius.circular(14.r),
+              border:
+                  Border.all(color: AppColors.danger.withValues(alpha: 0.65)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+                  blurRadius: 18.r,
+                  offset: Offset(0, 6.h),
                 ),
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
               child: Row(
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 38.w,
+                    height: 38.h,
                     decoration: BoxDecoration(
                       color: AppColors.danger.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: const Icon(
                       Icons.error_outline_rounded,
@@ -64,7 +66,7 @@ class AppNotifications {
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: 14.sp,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -72,7 +74,7 @@ class AppNotifications {
                           message,
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 12,
+                            fontSize: 12.sp,
                             height: 1.35,
                           ),
                         ),
@@ -99,20 +101,20 @@ class AppErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(maxWidth: 520),
-      padding: const EdgeInsets.all(14),
+      constraints: BoxConstraints(maxWidth: 520.w),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: AppColors.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             color: AppColors.danger,
-            size: 22,
+            size: 22.sp,
           ),
           const SizedBox(width: 10),
           Flexible(

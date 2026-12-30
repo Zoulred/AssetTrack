@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/SupabaseService.dart';
@@ -52,7 +53,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: EdgeInsets.all(24.r),
             child: AppErrorState(
               message:
                   'Could not load tickets. Pull down to refresh and retry.',
@@ -65,13 +66,14 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
                   widget.adminMode
                       ? 'No support tickets.'
                       : 'You have no tickets yet.',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: AppTextStyles.body
+                      .copyWith(color: AppColors.textSecondary),
                 ),
               )
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(ticketsProvider),
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.r),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final ticket = items[index];
@@ -84,7 +86,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
                         ? employee['full_name']?.toString() ?? 'Employee'
                         : 'Employee';
                     return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
+                      margin: EdgeInsets.only(bottom: 10.h),
                       child: ListTile(
                         leading: const CircleAvatar(
                           child: Icon(Icons.confirmation_num_outlined),
@@ -93,6 +95,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
                           '${ticket['ticket_number'] ?? 'Ticket'} · ${ticket['title']}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.title,
                         ),
                         subtitle: Text(
                           '${widget.adminMode ? '$requester · ' : ''}'
@@ -274,8 +277,8 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
     final devices = ref.watch(assignedDevicesProvider);
     return AlertDialog(
       title: const Text('Report an issue'),
-      content: SizedBox(
-        width: 440,
+      content: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 440.w),
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -288,7 +291,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
                   validator: (value) =>
                       value == null || value.trim().isEmpty ? 'Required' : null,
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 OutlinedButton.icon(
                   onPressed: _saving ? null : _pickAttachment,
                   icon: const Icon(Icons.attach_file_rounded),
@@ -302,7 +305,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 DropdownButtonFormField<String>(
                   initialValue: _category,
                   decoration: const InputDecoration(labelText: 'Category'),
@@ -320,7 +323,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
                     if (value != null) setState(() => _category = value);
                   },
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 devices.when(
                   loading: () => const LinearProgressIndicator(),
                   error: (_, __) => const AppErrorState(
@@ -347,7 +350,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
                     onChanged: (value) => setState(() => _deviceId = value),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 TextFormField(
                   controller: _description,
                   minLines: 3,
@@ -370,9 +373,9 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
         ElevatedButton(
           onPressed: _saving ? null : _submit,
           child: _saving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
+              ? SizedBox(
+                  width: 18.w,
+                  height: 18.h,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Text('Submit ticket'),
@@ -485,38 +488,43 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
     final device = widget.ticket['devices'];
     return AlertDialog(
       title: Text(widget.ticket['ticket_number']?.toString() ?? 'Ticket'),
-      content: SizedBox(
-        width: 480,
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 480.w,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+        ),
         child: ListView(
           shrinkWrap: true,
           children: [
             Text(
               widget.ticket['title']?.toString() ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: AppTextStyles.title,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Text(
               '${widget.ticket['category']} · ${widget.ticket['priority']} · '
               '${widget.ticket['status']}',
-              style: TextStyle(color: AppColors.textSecondary),
+              style:
+                  AppTextStyles.body.copyWith(color: AppColors.textSecondary),
             ),
             if (device is Map)
               Text(
                 'Device: ${device['device_name']} (${device['asset_id']})',
-                style: TextStyle(color: AppColors.textSecondary),
+                style:
+                    AppTextStyles.body.copyWith(color: AppColors.textSecondary),
               ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Text(widget.ticket['description']?.toString() ?? ''),
             if (widget.ticket['resolution_details'] != null) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               Text(
                 'Resolution: ${widget.ticket['resolution_details']}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: AppTextStyles.body
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
             ],
-            const SizedBox(height: 18),
-            const Text('Updates',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            SizedBox(height: 18.h),
+            Text('Updates', style: AppTextStyles.sectionTitle),
             FutureBuilder<List<Map<String, dynamic>>>(
               future: _updates,
               builder: (context, snapshot) {
@@ -527,14 +535,15 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                 }
                 if (!snapshot.hasData) {
                   return const Padding(
-                    padding: EdgeInsets.all(12),
+                    padding: EdgeInsets.all(12.r),
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
                 if (snapshot.data!.isEmpty) {
                   return Text(
                     'No updates yet.',
-                    style: TextStyle(color: AppColors.textSecondary),
+                    style: AppTextStyles.body
+                        .copyWith(color: AppColors.textSecondary),
                   );
                 }
                 return Column(
@@ -561,7 +570,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                               builder: (context, urlSnapshot) {
                                 if (urlSnapshot.hasError) {
                                   return Padding(
-                                    padding: const EdgeInsets.all(12),
+                                    padding: EdgeInsets.all(12.r),
                                     child: const AppErrorState(
                                       message:
                                           'Could not load this attachment.',
@@ -570,16 +579,16 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                                 }
                                 if (!urlSnapshot.hasData) {
                                   return const Padding(
-                                    padding: EdgeInsets.all(12),
+                                    padding: EdgeInsets.all(12.r),
                                     child: CircularProgressIndicator(),
                                   );
                                 }
                                 return Image.network(
                                   urlSnapshot.data!,
-                                  height: 180,
+                                  height: 180.h,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Padding(
-                                    padding: EdgeInsets.all(12),
+                                    padding: EdgeInsets.all(12.r),
                                     child: Text('Attachment unavailable'),
                                   ),
                                 );
@@ -592,7 +601,7 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
                 );
               },
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             TextField(
               controller: _message,
               minLines: 2,
@@ -606,10 +615,11 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: EdgeInsets.only(top: 6.h),
                   child: Text(
                     _sendError!,
-                    style: TextStyle(color: AppColors.danger),
+                    style: AppTextStyles.body
+                        .copyWith(color: AppColors.danger),
                   ),
                 ),
               ),
@@ -640,9 +650,9 @@ class _TicketDetailsDialogState extends ConsumerState<_TicketDetailsDialog> {
         ElevatedButton(
           onPressed: _sending ? null : _send,
           child: _sending
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
+              ? SizedBox(
+                  width: 18.w,
+                  height: 18.h,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Text(widget.adminMode && _internal

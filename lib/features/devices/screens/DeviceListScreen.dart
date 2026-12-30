@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
@@ -97,7 +98,7 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
             child: TextField(
               onChanged: (v) => setState(() => _search = v),
               decoration: InputDecoration(
@@ -105,27 +106,27 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                 prefixIcon: const Icon(Icons.search_rounded),
                 fillColor: AppColors.cardBg,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
           ),
           SizedBox(
-            height: 44,
+            height: 44.h,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               children: [
                 _chip('Status: $_status', () => _showStatusPicker()),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 _chip('Category: $_category', () => _showCategoryPicker()),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 _chip('Sort: $_sort', () => _showSortPicker()),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async => ref.invalidate(deviceListProvider),
@@ -145,18 +146,23 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(Icons.search_off_rounded,
-                              size: 64, color: AppColors.textSecondary),
-                          SizedBox(height: 16),
+                              size: 64.r, color: AppColors.textSecondary),
+                          SizedBox(height: 16.h),
                           Text('No devices match your filters',
                               style: TextStyle(color: AppColors.textSecondary)),
                         ],
                       ),
                     );
                   }
-                  return ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                    itemCount: filtered.length,
-                    itemBuilder: (_, i) => _deviceCard(filtered[i]),
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 900.w),
+                      child: ListView.builder(
+                        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 100.h),
+                        itemCount: filtered.length,
+                        itemBuilder: (_, i) => _deviceCard(filtered[i]),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -172,9 +178,9 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
       onPressed: onTap,
       backgroundColor: AppColors.cardBg,
       label: Text(label,
-          style: const TextStyle(color: AppColors.accentCyan, fontSize: 12)),
+          style: AppTextStyles.caption.copyWith(color: AppColors.accentCyan)),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(20.r),
         side: const BorderSide(color: AppColors.primaryBlue),
       ),
     );
@@ -182,48 +188,54 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
 
   Widget _deviceCard(Device d) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: 12.h),
       child: InkWell(
         onTap: () => context.push('/device/${d.id}'),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12.r),
           child: Row(
             children: [
               Container(
-                width: 70,
-                height: 70,
+                width: 70.w,
+                height: 70.h,
                 decoration: BoxDecoration(
                   color: AppColors.secondaryBg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: d.imageUrl != null
                     ? DeviceImage(imagePath: d.imageUrl!, fallbackSize: 32)
                     : const Icon(Icons.devices_rounded,
-                        size: 32, color: AppColors.accentCyan),
+                        size: 32.r, color: AppColors.accentCyan),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(d.deviceName,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 15)),
-                    const SizedBox(height: 4),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.title),
+                    SizedBox(height: 4.h),
                     Text('${d.brand ?? ''} ${d.model ?? ''}'.trim(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            color: AppColors.textSecondary, fontSize: 12)),
-                    const SizedBox(height: 4),
+                            color: AppColors.textSecondary, fontSize: 12.sp)),
+                    SizedBox(height: 4.h),
                     Text(d.assetId,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             color: AppColors.accentCyan, fontSize: 11)),
-                    const SizedBox(height: 6),
-                    Row(
+                    SizedBox(height: 6.h),
+                    Wrap(
+                      spacing: 6.w,
+                      runSpacing: 4.h,
                       children: [
                         _badge(d.status ?? 'Unknown', _statusColor(d.status)),
-                        const SizedBox(width: 6),
                         _badge(d.category ?? '-', AppColors.textSecondary),
                       ],
                     ),
@@ -271,14 +283,14 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
   Widget _badge(String text, Color? color) {
     final c = color ?? AppColors.textSecondary;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: c.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(6.r),
       ),
       child: Text(text,
           style:
-              TextStyle(color: c, fontSize: 10, fontWeight: FontWeight.w600)),
+              TextStyle(color: c, fontSize: 10.sp, fontWeight: FontWeight.w600)),
     );
   }
 
@@ -330,19 +342,18 @@ class _DeviceListScreenState extends ConsumerState<DeviceListScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(28),
+            padding: EdgeInsets.all(28.r),
             decoration:
                 BoxDecoration(color: AppColors.cardBg, shape: BoxShape.circle),
             child: const Icon(Icons.inventory_2_outlined,
-                size: 56, color: AppColors.accentCyan),
+                size: 56.r, color: AppColors.accentCyan),
           ),
-          const SizedBox(height: 20),
-          const Text('No devices yet',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          SizedBox(height: 20.h),
+          Text('No devices yet', style: AppTextStyles.sectionTitle),
+          SizedBox(height: 8.h),
           Text('Tap + to add your first device',
               style: TextStyle(color: AppColors.textSecondary)),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           ElevatedButton.icon(
             onPressed: () => context.go('/add-device'),
             icon: const Icon(Icons.add_rounded),

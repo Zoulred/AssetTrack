@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -73,54 +74,53 @@ class DeviceDetailsScreen extends ConsumerWidget {
 
   Widget _body(BuildContext context, WidgetRef ref, Device d) {
     final maintAsync = ref.watch(deviceMaintenanceProvider(deviceId));
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 900.w),
+        child: ListView(
+          padding: EdgeInsets.all(16.w),
+          children: [
         // Image
         Container(
-          height: 200,
+          height: 200.h,
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
           ),
           clipBehavior: Clip.antiAlias,
           child: d.imageUrl != null
               ? DeviceImage(imagePath: d.imageUrl!, fallbackSize: 64)
-              : const Icon(Icons.devices_rounded,
-                  size: 64, color: AppColors.accentCyan),
+              : Icon(Icons.devices_rounded,
+                  size: 64.r, color: AppColors.accentCyan),
         ),
-        const SizedBox(height: 16),
-        Text(d.deviceName,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
+        SizedBox(height: 16.h),
+        Text(d.deviceName, style: AppTextStyles.pageTitle),
+        SizedBox(height: 4.h),
         Text(d.assetId,
-            style: const TextStyle(
+            style: AppTextStyles.body.copyWith(
                 color: AppColors.accentCyan, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 12),
-        Row(
+        SizedBox(height: 12.h),
+        Wrap(
+          spacing: 8.w,
+          runSpacing: 8.h,
           children: [
             _badge(d.status ?? 'Unknown', _statusColor(d.status)),
-            const SizedBox(width: 8),
             _badge(d.condition ?? '-', AppColors.accentCyan),
-            const SizedBox(width: 8),
             _badge(d.category ?? '-', AppColors.textSecondary),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20.h),
 
         // Action buttons
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final actions = [
+              ElevatedButton.icon(
                 onPressed: () => _showQR(context, d),
                 icon: const Icon(Icons.qr_code_2_rounded),
                 label: const Text('QR Code'),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton.icon(
+              ElevatedButton.icon(
                 onPressed: SupabaseService.currentRole == 'admin'
                     ? () => context.push('/maintenance/add?deviceId=${d.id}')
                     : () => context.push(
@@ -130,11 +130,28 @@ class DeviceDetailsScreen extends ConsumerWidget {
                     ? 'Add Maintenance'
                     : 'Request Maintenance'),
               ),
-            ),
-          ],
+            ];
+            if (constraints.maxWidth < 520.w) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  actions[0],
+                  SizedBox(height: 8.h),
+                  actions[1],
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: actions[0]),
+                SizedBox(width: 12.w),
+                Expanded(child: actions[1]),
+              ],
+            );
+          },
         ),
         if (SupabaseService.currentRole == 'admin') ...[
-          const SizedBox(height: 10),
+          SizedBox(height: 10.h),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -145,7 +162,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
             ),
           ),
         ],
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
 
         _section('Device Information'),
         _infoRow('Brand', d.brand), _infoRow('Model', d.model),
@@ -166,7 +183,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
           ref.watch(deviceAssignmentHistoryProvider(d.id)).when(
                 loading: () => const Center(
                     child: Padding(
-                        padding: EdgeInsets.all(12),
+                        padding: EdgeInsets.all(12.r),
                         child: CircularProgressIndicator())),
                 error: (_, __) => const AppErrorState(
                   message: 'Could not load assignment history.',
@@ -213,20 +230,20 @@ class DeviceDetailsScreen extends ConsumerWidget {
         maintAsync.when(
           loading: () => const Center(
               child: Padding(
-                  padding: EdgeInsets.all(20),
+                  padding: EdgeInsets.all(20.r),
                   child: CircularProgressIndicator())),
           error: (_, __) => const AppErrorState(
             message: 'Could not load maintenance history.',
           ),
           data: (records) => records.isEmpty
               ? Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.r),
                   child: Text('No maintenance records',
                       style: TextStyle(color: AppColors.textSecondary)))
               : Column(
                   children: records
                       .map((r) => Card(
-                            margin: const EdgeInsets.only(bottom: 8),
+                            margin: EdgeInsets.only(bottom: 8.h),
                             child: ListTile(
                               leading: const Icon(Icons.build_rounded,
                                   color: AppColors.warning),
@@ -235,15 +252,17 @@ class DeviceDetailsScreen extends ConsumerWidget {
                                   '${r['maintenance_date']} • ${r['status']}\n'
                                   '${r['issue_description'] ?? ''}',
                                   style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 12.sp,
                                       color: AppColors.textSecondary)),
                               isThreeLine: true,
                             ),
                           ))
                       .toList()),
         ),
-        const SizedBox(height: 40),
-      ],
+        SizedBox(height: 40.h),
+          ],
+        ),
+      ),
     );
   }
 
@@ -311,41 +330,41 @@ class DeviceDetailsScreen extends ConsumerWidget {
   }
 
   Widget _section(String t) => Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 10),
+        padding: EdgeInsets.only(top: 20.h, bottom: 10.h),
         child: Text(t,
-            style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.accentCyan)),
+            style: AppTextStyles.title.copyWith(color: AppColors.accentCyan)),
       );
 
   Widget _infoRow(String label, String? value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.symmetric(vertical: 6.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-              width: 140,
-              child: Text(label,
-                  style:
-                      TextStyle(color: AppColors.textSecondary, fontSize: 13))),
           Expanded(
+            flex: 4,
+            child: Text(label,
+                style: AppTextStyles.caption
+                    .copyWith(color: AppColors.textSecondary)),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            flex: 6,
               child: Text((value == null || value.isEmpty) ? '-' : value,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w500))),
+                  style: AppTextStyles.caption
+                      .copyWith(fontWeight: FontWeight.w500))),
         ],
       ),
     );
   }
 
   Widget _badge(String text, Color c) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
         decoration: BoxDecoration(
-            color: c.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
+            color: c.withOpacity(0.2), borderRadius: BorderRadius.circular(8.r)),
         child: Text(text,
-            style:
-                TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w600)),
+            style: AppTextStyles.caption.copyWith(
+                color: c, fontSize: 11.sp, fontWeight: FontWeight.w600)),
       );
 
   Color _statusColor(String? s) {
@@ -369,34 +388,32 @@ class DeviceDetailsScreen extends ConsumerWidget {
       builder: (_) => Dialog(
         backgroundColor: AppColors.cardBg,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(20.r),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(d.deviceName,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
+              Text(d.deviceName, style: AppTextStyles.title),
+              SizedBox(height: 4.h),
               Text(d.assetId,
-                  style: const TextStyle(
-                      color: AppColors.accentCyan, fontSize: 12)),
-              const SizedBox(height: 16),
+                  style: AppTextStyles.caption
+                      .copyWith(color: AppColors.accentCyan)),
+              SizedBox(height: 16.h),
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12.r)),
                 child: QrImageView(
                   data: d.assetId,
-                  size: 200,
+                  size: 200.r,
                   backgroundColor: Colors.white,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               Text('Scan to view device info',
-                  style:
-                      TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-              const SizedBox(height: 12),
+                  style: AppTextStyles.caption
+                      .copyWith(color: AppColors.textSecondary)),
+              SizedBox(height: 12.h),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Close'),

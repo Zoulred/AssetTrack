@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -64,7 +65,7 @@ class DashboardScreen extends ConsumerWidget {
         },
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(20.w),
             children: [
               // Header
               Row(
@@ -77,11 +78,11 @@ class DashboardScreen extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 24, fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 4),
+                                fontSize: 24.sp, fontWeight: FontWeight.w800)),
+                        SizedBox(height: 4.h),
                         Text(DateFormat('EEEE, MMM d').format(DateTime.now()),
                             style: TextStyle(
-                                color: AppColors.textSecondary, fontSize: 12)),
+                                color: AppColors.textSecondary, fontSize: 12.sp)),
                       ],
                     ),
                   ),
@@ -101,8 +102,8 @@ class DashboardScreen extends ConsumerWidget {
                           right: 8,
                           top: 8,
                           child: Container(
-                            width: 8,
-                            height: 8,
+                            width: 8.w,
+                            height: 8.h,
                             decoration: const BoxDecoration(
                               color: AppColors.danger,
                               shape: BoxShape.circle,
@@ -114,8 +115,8 @@ class DashboardScreen extends ConsumerWidget {
                   GestureDetector(
                     onTap: () => context.go('/profile'),
                     child: Container(
-                      width: 42,
-                      height: 42,
+                      width: 42.w,
+                      height: 42.h,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [AppColors.primaryBlue, AppColors.accentCyan],
@@ -158,14 +159,14 @@ class DashboardScreen extends ConsumerWidget {
                       builder: (context, constraints) {
                         final minCardWidth =
                             orientation == Orientation.landscape
-                                ? 180.0
-                                : 150.0;
+                                ? 180.w
+                                : 150.w;
                         final columns = (constraints.maxWidth / minCardWidth)
                             .floor()
                             .clamp(1, 4);
                         final screenHeight = MediaQuery.sizeOf(context).height;
                         final cardHeight =
-                            (screenHeight * 0.16).clamp(112.0, 144.0);
+                            (screenHeight * 0.16).clamp(112.h, 144.h);
                         final cards = [
                           StatCard(
                               title: 'Total Devices',
@@ -223,8 +224,8 @@ class DashboardScreen extends ConsumerWidget {
                               SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: columns,
                             mainAxisExtent: cardHeight,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12.h,
+                            crossAxisSpacing: 12.w,
                           ),
                           itemCount: cards.length,
                           shrinkWrap: true,
@@ -236,25 +237,42 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 28),
+              SizedBox(height: 28.h),
 
               // Quick access
-              const Text('Quick Access',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _quickAction(Icons.devices_rounded, 'Devices',
-                      () => context.go('/devices')),
-                  _quickAction(Icons.add_box_rounded, 'Add Device',
-                      () => context.go('/add-device')),
-                  _quickAction(Icons.build_rounded, 'Maintenance',
-                      () => context.go('/maintenance')),
-                  _quickAction(Icons.qr_code_scanner_rounded, 'Scan QR',
-                      () => context.push('/scan')),
-                ],
+              Text('Quick Access', style: AppTextStyles.sectionTitle),
+              SizedBox(height: 12.h),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const minActionWidth = 76.0;
+                  final columns = (constraints.maxWidth / minActionWidth)
+                      .floor()
+                      .clamp(1, 4);
+                  final actionWidth =
+                      (constraints.maxWidth - 8.w * (columns - 1)) / columns;
+                  final actions = [
+                    _quickAction(Icons.devices_rounded, 'Devices',
+                        () => context.go('/devices')),
+                    _quickAction(Icons.add_box_rounded, 'Add Device',
+                        () => context.go('/add-device')),
+                    _quickAction(Icons.build_rounded, 'Maintenance',
+                        () => context.go('/maintenance')),
+                    _quickAction(Icons.qr_code_scanner_rounded, 'Scan QR',
+                        () => context.push('/scan')),
+                  ];
+                  return Wrap(
+                    spacing: 8.w,
+                    runSpacing: 8.h,
+                    children: actions
+                        .map((action) => SizedBox(
+                              width: actionWidth,
+                              child: action,
+                            ))
+                        .toList(),
+                  );
+                },
               ),
-              const SizedBox(height: 28),
+              SizedBox(height: 28.h),
 
               // Recent Devices
               Row(

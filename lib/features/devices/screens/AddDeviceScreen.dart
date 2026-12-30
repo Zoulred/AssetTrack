@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -248,9 +249,12 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 720.w),
+            child: ListView(
+              padding: EdgeInsets.all(16.w),
+              children: [
             _section('Device Information'),
             _imagePicker(),
             _field(_name, 'Device Name', required: true),
@@ -278,58 +282,69 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
                 (v) => setState(() => _condition = v!)),
             _dropdown('Status', _status, _statuses,
                 (v) => setState(() => _status = v!)),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _loading ? null : () => context.pop(),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 52),
-                      side: BorderSide(color: AppColors.textSecondary),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: Text('Cancel',
-                        style: TextStyle(color: AppColors.textSecondary)),
-                  ),
+                SizedBox(height: 24.h),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final narrow = constraints.maxWidth < 360.w;
+                    final cancel = OutlinedButton(
+                      onPressed: _loading ? null : () => context.pop(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: Size(double.infinity, 52.h),
+                        side: BorderSide(color: AppColors.textSecondary),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r)),
+                      ),
+                      child: Text('Cancel',
+                          style: TextStyle(color: AppColors.textSecondary)),
+                    );
+                    final save = ElevatedButton(
+                      onPressed: _loading ? null : _save,
+                      child: _loading
+                          ? SizedBox(
+                              height: 22.h,
+                              width: 22.w,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2.r, color: Colors.white))
+                          : Text(isEdit ? 'Update Device' : 'Save Device'),
+                    );
+                    if (narrow) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          cancel,
+                          SizedBox(height: 8.h),
+                          save,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: cancel),
+                        SizedBox(width: 12.w),
+                        Expanded(flex: 2, child: save),
+                      ],
+                    );
+                  },
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _save,
-                    child: _loading
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white))
-                        : Text(isEdit ? 'Update Device' : 'Save Device'),
-                  ),
-                ),
+                SizedBox(height: 24.h),
               ],
             ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 12),
+        padding: EdgeInsets.only(top: 20.h, bottom: 12.h),
         child: Text(title,
-            style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.accentCyan)),
+            style: AppTextStyles.title.copyWith(color: AppColors.accentCyan)),
       );
 
   Widget _field(TextEditingController c, String label,
       {bool required = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: TextFormField(
         controller: c,
         decoration: InputDecoration(labelText: label),
@@ -343,7 +358,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
       ValueChanged<String?> onChanged,
       {bool required = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: DropdownButtonFormField<String>(
         value: value,
         decoration: InputDecoration(labelText: label),
@@ -359,13 +374,13 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
 
   Widget _dateField(String label, DateTime? date, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: InkWell(
         onTap: onTap,
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: label,
-            suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
+            suffixIcon: Icon(Icons.calendar_today_rounded, size: 18.r),
           ),
           child: Text(
               date != null
@@ -382,14 +397,14 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
 
   Widget _imagePicker() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: GestureDetector(
         onTap: _pickImage,
         child: Container(
-          height: 160,
+          height: 160.h,
           decoration: BoxDecoration(
             color: AppColors.secondaryBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: const Color(0xFF1F3A5F)),
           ),
           clipBehavior: Clip.antiAlias,
@@ -402,8 +417,8 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.add_photo_alternate_outlined,
-                            size: 40, color: AppColors.accentCyan),
-                        SizedBox(height: 8),
+                            size: 40.r, color: AppColors.accentCyan),
+                        SizedBox(height: 8.h),
                         Text('Tap to select image',
                             style: TextStyle(color: AppColors.textSecondary)),
                       ],

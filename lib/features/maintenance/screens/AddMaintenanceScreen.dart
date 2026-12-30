@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
@@ -131,9 +132,12 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
       appBar: AppBar(title: const Text('Add Repair Record')),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 720.w),
+            child: ListView(
+              padding: EdgeInsets.all(16.w),
+              children: [
             devicesAsync.when(
               loading: () => const LinearProgressIndicator(),
               error: (_, __) => const AppErrorState(
@@ -143,8 +147,9 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                   ? const Text('No devices available. Add a device first.',
                       style: TextStyle(color: AppColors.danger))
                   : Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: EdgeInsets.only(bottom: 12.h),
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         value: _deviceId,
                         decoration:
                             const InputDecoration(labelText: 'Select Device'),
@@ -165,13 +170,15 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
               child: InputDecorator(
                 decoration: const InputDecoration(
                   labelText: 'Maintenance Date',
-                  suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                  suffixIcon: Icon(Icons.calendar_today_rounded, size: 18.r),
                 ),
                 child: Text(DateFormat('MMM dd, yyyy').format(_date)),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             DropdownButtonFormField<String>(
+              isExpanded: true,
+              isExpanded: true,
               value: _type,
               decoration: const InputDecoration(labelText: 'Maintenance Type'),
               dropdownColor: AppColors.cardBg,
@@ -180,7 +187,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                   .toList(),
               onChanged: (v) => setState(() => _type = v!),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             _field(_issue, 'Issue Description', required: true, maxLines: 3),
             _field(_diagnosis, 'Diagnosis', maxLines: 2),
             _field(_action, 'Action Taken', maxLines: 2),
@@ -188,6 +195,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
             _field(_technician, 'Technician Name'),
             _field(_cost, 'Maintenance Cost', keyboard: TextInputType.number),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               value: _status,
               decoration:
                   const InputDecoration(labelText: 'Maintenance Status'),
@@ -197,21 +205,23 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
                   .toList(),
               onChanged: (v) => setState(() => _status = v!),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             _field(_remarks, 'Remarks', maxLines: 2),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             ElevatedButton(
               onPressed: _loading ? null : _save,
               child: _loading
                   ? const SizedBox(
-                      height: 22,
-                      width: 22,
+                      height: 22.h,
+                      width: 22.w,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white))
+                          strokeWidth: 2.r, color: Colors.white))
                   : const Text('Save Record'),
             ),
-            const SizedBox(height: 40),
-          ],
+            SizedBox(height: 40.h),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -222,7 +232,7 @@ class _AddMaintenanceScreenState extends ConsumerState<AddMaintenanceScreen> {
       int maxLines = 1,
       TextInputType keyboard = TextInputType.text}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: TextFormField(
         controller: c,
         maxLines: maxLines,

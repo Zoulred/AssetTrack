@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
@@ -36,10 +37,10 @@ class RecentlyDeletedScreen extends ConsumerWidget {
           data: (devices) => devices.isEmpty
               ? ListView(
                   children: [
-                    SizedBox(height: 180),
+                    SizedBox(height: 180.h),
                     Icon(Icons.delete_outline_rounded,
-                        size: 56, color: AppColors.textSecondary),
-                    SizedBox(height: 12),
+                        size: 56.r, color: AppColors.textSecondary),
+                    SizedBox(height: 12.h),
                     Center(
                       child: Text('No recently deleted devices',
                           style: TextStyle(color: AppColors.textSecondary)),
@@ -47,13 +48,14 @@ class RecentlyDeletedScreen extends ConsumerWidget {
                   ],
                 )
               : ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.w),
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(bottom: 12),
+                      padding: EdgeInsets.only(bottom: 12.h),
                       child: Text(
                         'Deleted devices are permanently removed after 3 days.',
-                        style: TextStyle(color: AppColors.textSecondary),
+                        style: AppTextStyles.body
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                     ...devices.map((device) => _deletedDeviceCard(
@@ -82,13 +84,14 @@ class RecentlyDeletedScreen extends ConsumerWidget {
                 : 'Permanently deleted in ${remaining.inMinutes} minutes';
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: EdgeInsets.only(bottom: 10.h),
       child: ListTile(
         leading: const CircleAvatar(
           backgroundColor: Color(0x33FF5252),
           child: Icon(Icons.devices_rounded, color: AppColors.danger),
         ),
-        title: Text(device.deviceName),
+        title: Text(device.deviceName,
+            maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           '${device.assetId}\n'
           'Deleted ${deletedAt == null ? 'recently' : DateFormat.yMMMd().add_jm().format(deletedAt.toLocal())}'

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
@@ -18,7 +19,7 @@ class ActivityLogsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: EdgeInsets.all(24.r),
             child: AppErrorState(
               message:
                   'Could not load activity logs. Pull down to refresh and retry.',
@@ -27,13 +28,16 @@ class ActivityLogsScreen extends ConsumerWidget {
         ),
         data: (items) => items.isEmpty
             ? Center(
-                child: Text('No activity has been recorded.',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                child: Text(
+                  'No activity has been recorded.',
+                  style: AppTextStyles.body
+                      .copyWith(color: AppColors.textSecondary),
+                ),
               )
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(activityLogsProvider),
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.r),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final log = items[index];
@@ -51,7 +55,10 @@ class ActivityLogsScreen extends ConsumerWidget {
                     return Card(
                       child: ListTile(
                         leading: const Icon(Icons.history_rounded),
-                        title: Text(log['description']?.toString() ?? ''),
+                        title: Text(
+                          log['description']?.toString() ?? '',
+                          style: AppTextStyles.body,
+                        ),
                         subtitle: Text(
                           '$actor · ${log['entity_type']} · ${log['action']}\n$date',
                         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
@@ -27,6 +28,31 @@ class AppColors {
   static Color get textMuted =>
       _lightMode ? const Color(0xFF6E7F96) : const Color(0xFF71859E);
   static const Color border = Color(0xFF243F60);
+}
+
+class AppTextStyles {
+  static TextStyle get pageTitle => GoogleFonts.inter(
+        fontSize: 24.sp,
+        fontWeight: FontWeight.w700,
+      );
+
+  static TextStyle get sectionTitle => GoogleFonts.inter(
+        fontSize: 18.sp,
+        fontWeight: FontWeight.w700,
+      );
+
+  static TextStyle get title => GoogleFonts.inter(
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w600,
+      );
+
+  static TextStyle get body => GoogleFonts.inter(
+        fontSize: 14.sp,
+      );
+
+  static TextStyle get caption => GoogleFonts.inter(
+        fontSize: 12.sp,
+      );
 }
 
 class AppTheme {
@@ -59,6 +85,22 @@ class AppTheme {
           bodyColor: AppColors.textPrimary,
           displayColor: AppColors.textPrimary,
         ),
+      ).copyWith(
+        displayLarge: AppTextStyles.pageTitle,
+        displayMedium: AppTextStyles.pageTitle,
+        displaySmall: AppTextStyles.sectionTitle,
+        headlineLarge: AppTextStyles.pageTitle,
+        headlineMedium: AppTextStyles.sectionTitle,
+        headlineSmall: AppTextStyles.title,
+        titleLarge: AppTextStyles.title,
+        titleMedium: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+        titleSmall: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
+        bodyLarge: AppTextStyles.body,
+        bodyMedium: AppTextStyles.body,
+        bodySmall: AppTextStyles.caption,
+        labelLarge: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+        labelMedium: AppTextStyles.caption,
+        labelSmall: AppTextStyles.caption,
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primaryBg,
@@ -67,7 +109,7 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: GoogleFonts.inter(
           color: AppColors.textPrimary,
-          fontSize: 20,
+          fontSize: 20.sp,
           fontWeight: FontWeight.w700,
         ),
         iconTheme: IconThemeData(color: AppColors.textPrimary),

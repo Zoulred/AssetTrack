@@ -1,7 +1,7 @@
 name: it_assettrack
 description: Inventra - Smart Device Inventory Management System
 publish_to: 'none'
-version: 1.0.4+6
+version: 1.0.5+7
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_screenutil: ^5.9.3
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.8.0
   go_router: ^14.6.2

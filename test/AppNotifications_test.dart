@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:it_assettrack/core/widgets/AppNotifications.dart';
 
@@ -6,8 +7,11 @@ void main() {
   testWidgets('error popup shows friendly text without backend details',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: SizedBox.shrink()),
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (context, child) => const MaterialApp(
+          home: Scaffold(body: SizedBox.shrink()),
+        ),
       ),
     );
 

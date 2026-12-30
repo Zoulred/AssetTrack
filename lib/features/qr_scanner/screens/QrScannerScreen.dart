@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/theme/AppTheme.dart';
+import '../../../core/widgets/AppNotifications.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
@@ -45,8 +46,13 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
         context.push(
           '/scan-result?code=${Uri.encodeComponent(code.trim())}',
         );
-      } catch (_) {
+      } catch (error) {
         _resetScanner();
+        AppNotifications.showError(
+          context,
+          message: 'Could not open the scan result. Please try again.',
+          error: error,
+        );
         return;
       }
 

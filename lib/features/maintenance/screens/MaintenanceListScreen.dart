@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
@@ -44,7 +45,7 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
             child: TextField(
               onChanged: (v) => setState(() => _search = v),
               decoration: InputDecoration(
@@ -52,26 +53,26 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
                 prefixIcon: const Icon(Icons.search_rounded),
                 fillColor: AppColors.cardBg,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     borderSide: BorderSide.none),
               ),
             ),
           ),
           SizedBox(
-            height: 40,
+            height: 40.h,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               children: [
                 _chip('Status: $_status',
                     () => _pick(_statuses, (v) => setState(() => _status = v))),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 _chip('Type: $_type',
                     () => _pick(_types, (v) => setState(() => _type = v))),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async => ref.invalidate(maintenanceListProvider),
@@ -108,10 +109,15 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
                         child: Text('No matches',
                             style: TextStyle(color: AppColors.textSecondary)));
                   }
-                  return ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                    itemCount: filtered.length,
-                    itemBuilder: (_, i) => _card(filtered[i]),
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 900.w),
+                      child: ListView.builder(
+                        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 100.h),
+                        itemCount: filtered.length,
+                        itemBuilder: (_, i) => _card(filtered[i]),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -126,9 +132,9 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
         onPressed: onTap,
         backgroundColor: AppColors.cardBg,
         label: Text(t,
-            style: const TextStyle(color: AppColors.accentCyan, fontSize: 12)),
+            style: AppTextStyles.caption.copyWith(color: AppColors.accentCyan)),
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(20.r),
             side: const BorderSide(color: AppColors.primaryBlue)),
       );
 
@@ -140,9 +146,9 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
             ? AppColors.warning
             : AppColors.accentCyan;
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: 12.h),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -150,61 +156,66 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
               children: [
                 Expanded(
                   child: Text(r['device_name'] ?? 'Device',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 15)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.title),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                   decoration: BoxDecoration(
                       color: c.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(8)),
+                      borderRadius: BorderRadius.circular(8.r)),
                   child: Text(status,
-                      style: TextStyle(
-                          color: c, fontSize: 11, fontWeight: FontWeight.w600)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                          color: c, fontSize: 11.sp, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4.h),
             Text(r['asset_id'] ?? '-',
-                style:
-                    const TextStyle(color: AppColors.accentCyan, fontSize: 11)),
-            const SizedBox(height: 8),
-            Row(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.caption
+                    .copyWith(color: AppColors.accentCyan)),
+            SizedBox(height: 8.h),
+            Wrap(
+              spacing: 16.w,
+              runSpacing: 6.h,
               children: [
                 Icon(Icons.build_rounded,
-                    size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 6),
+                    size: 14.r, color: AppColors.textSecondary),
                 Text(r['maintenance_type'] ?? '-',
-                    style: TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary)),
-                const SizedBox(width: 16),
+                    style: AppTextStyles.caption
+                        .copyWith(color: AppColors.textSecondary)),
                 Icon(Icons.calendar_today_rounded,
-                    size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 6),
+                    size: 14.r, color: AppColors.textSecondary),
                 Text(r['maintenance_date'] ?? '-',
-                    style: TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary)),
+                    style: AppTextStyles.caption
+                        .copyWith(color: AppColors.textSecondary)),
               ],
             ),
             if ((r['issue_description'] ?? '').toString().isNotEmpty) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Text(r['issue_description'],
-                  style:
-                      TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis),
+                  style: AppTextStyles.caption
+                      .copyWith(color: AppColors.textSecondary)),
             ],
             if ((r['technician_name'] ?? '').toString().isNotEmpty) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: 6.h),
               Row(
                 children: [
                   Icon(Icons.person_rounded,
-                      size: 14, color: AppColors.textSecondary),
-                  const SizedBox(width: 6),
-                  Text(r['technician_name'],
-                      style: TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                      size: 14.r, color: AppColors.textSecondary),
+                  SizedBox(width: 6.w),
+                  Expanded(
+                    child: Text(r['technician_name'],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.textSecondary)),
+                  ),
                 ],
               ),
             ],
@@ -219,15 +230,14 @@ class _MaintenanceListScreenState extends ConsumerState<MaintenanceListScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24.r),
                 decoration: BoxDecoration(
                     color: AppColors.cardBg, shape: BoxShape.circle),
                 child: const Icon(Icons.build_outlined,
-                    size: 48, color: AppColors.accentCyan)),
-            const SizedBox(height: 16),
-            const Text('No maintenance records',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
+                    size: 48.r, color: AppColors.accentCyan)),
+            SizedBox(height: 16.h),
+            Text('No maintenance records', style: AppTextStyles.title),
+            SizedBox(height: 8.h),
             ElevatedButton.icon(
               onPressed: () => context.push('/maintenance/add'),
               icon: const Icon(Icons.add_rounded),

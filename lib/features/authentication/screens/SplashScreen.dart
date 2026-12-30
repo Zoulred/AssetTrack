@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/AppConstants.dart';
@@ -111,7 +112,7 @@ class _SplashScreenState extends State<SplashScreen>
         child: _startupError != null
             ? Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(32),
+                  padding: EdgeInsets.all(32.w),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -120,7 +121,7 @@ class _SplashScreenState extends State<SplashScreen>
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.danger),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: 20.h),
                       ElevatedButton(
                         onPressed: () => context.go('/login'),
                         child: const Text('Go to Sign In'),
@@ -143,8 +144,8 @@ class _SplashScreenState extends State<SplashScreen>
                           ScaleTransition(
                             scale: _ctrl,
                             child: Container(
-                              width: 110,
-                              height: 110,
+                              width: 110.w,
+                              height: 110.h,
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
                                   colors: [
@@ -152,18 +153,18 @@ class _SplashScreenState extends State<SplashScreen>
                                     AppColors.accentCyan,
                                   ],
                                 ),
-                                borderRadius: BorderRadius.circular(28),
+                                borderRadius: BorderRadius.circular(28.r),
                                 boxShadow: [
                                   BoxShadow(
                                     color: AppColors.primaryBlue
                                         .withValues(alpha: 0.5),
-                                    blurRadius: 30,
-                                    spreadRadius: 5,
+                                    blurRadius: 30.r,
+                                    spreadRadius: 5.r,
                                   ),
                                 ],
                               ),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(28),
+                                borderRadius: BorderRadius.circular(28.r),
                                 child: Image.asset(
                                   'assets/images/Icon.png',
                                   fit: BoxFit.cover,
@@ -172,27 +173,27 @@ class _SplashScreenState extends State<SplashScreen>
                               ),
                             ),
                           ),
-                          const SizedBox(height: 28),
+                          SizedBox(height: 28.h),
                           Text(
                             'Inventra',
                             style: TextStyle(
-                              fontSize: 28,
+                              fontSize: 28.sp,
                               fontWeight: FontWeight.bold,
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           Text(
                             'Smart Device Inventory Management System',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 13.sp,
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 40),
+                          SizedBox(height: 40.h),
                           const CircularProgressIndicator(
                             color: AppColors.accentCyan,
-                            strokeWidth: 2,
+                            strokeWidth: 2.w,
                           ),
                         ],
                       ),

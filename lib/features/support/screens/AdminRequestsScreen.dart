@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
@@ -50,7 +51,7 @@ class _DeviceRequestList extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, __) => const Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: EdgeInsets.all(24.r),
           child: AppErrorState(
             message:
                 'Could not load device requests. Pull down to refresh and retry.',
@@ -60,12 +61,13 @@ class _DeviceRequestList extends ConsumerWidget {
       data: (items) => items.isEmpty
           ? Center(
               child: Text('No device requests.',
-                  style: TextStyle(color: AppColors.textSecondary)),
+                  style: AppTextStyles.body
+                      .copyWith(color: AppColors.textSecondary)),
             )
           : RefreshIndicator(
               onRefresh: () async => ref.invalidate(deviceRequestsProvider),
               child: ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.r),
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   final request = items[index];
@@ -74,32 +76,32 @@ class _DeviceRequestList extends ConsumerWidget {
                       employee is Map ? employee['full_name'] : 'Employee';
                   final status = request['status']?.toString() ?? 'pending';
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 14),
+                    margin: EdgeInsets.only(bottom: 14.h),
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(12.r),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${request['device_type']} · ${request['requested_category']}',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 16),
+                            style: AppTextStyles.title,
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4.h),
                           Text('$employeeName · $status'),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           Text(request['reason']?.toString() ?? ''),
                           if (request['review_notes'] != null) ...[
-                            const SizedBox(height: 6),
+                            SizedBox(height: 6.h),
                             Text(
                               'Review: ${request['review_notes']}',
-                              style: TextStyle(color: AppColors.textSecondary),
+                              style: AppTextStyles.body
+                                  .copyWith(color: AppColors.textSecondary),
                             ),
                           ],
                           if (status == 'pending') ...[
-                            const SizedBox(height: 10),
+                            SizedBox(height: 10.h),
                             Wrap(
-                              spacing: 8,
+                              spacing: 8.w,
                               children: [
                                 OutlinedButton(
                                   onPressed: () => _review(
@@ -123,11 +125,19 @@ class _DeviceRequestList extends ConsumerWidget {
                             ),
                           ],
                           if (status == 'approved') ...[
-                            const SizedBox(height: 10),
-                            ElevatedButton.icon(
-                              onPressed: () => _fulfill(context, ref, request),
-                              icon: const Icon(Icons.assignment_ind_outlined),
-                              label: const Text('Assign an available device'),
+                            SizedBox(height: 10.h),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () =>
+                                    _fulfill(context, ref, request),
+                                icon:
+                                    const Icon(Icons.assignment_ind_outlined),
+                                label: const Text(
+                                  'Assign an available device',
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
                             ),
                           ],
                           if (status == 'fulfilled')
@@ -221,7 +231,7 @@ class _MaintenanceRequestList extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, __) => const Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: EdgeInsets.all(24.r),
           child: AppErrorState(
             message:
                 'Could not load maintenance requests. Pull down to refresh and retry.',
@@ -231,13 +241,14 @@ class _MaintenanceRequestList extends ConsumerWidget {
       data: (items) => items.isEmpty
           ? Center(
               child: Text('No maintenance requests.',
-                  style: TextStyle(color: AppColors.textSecondary)),
+                  style: AppTextStyles.body
+                      .copyWith(color: AppColors.textSecondary)),
             )
           : RefreshIndicator(
               onRefresh: () async =>
                   ref.invalidate(maintenanceRequestsProvider),
               child: ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.r),
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   final request = items[index];
@@ -252,34 +263,33 @@ class _MaintenanceRequestList extends ConsumerWidget {
                   final scheduledDate = DateTime.tryParse(
                       request['scheduled_date']?.toString() ?? '');
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 14),
+                    margin: EdgeInsets.only(bottom: 14.h),
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(12.r),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${request['maintenance_type']} · $deviceName',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 16),
+                            style: AppTextStyles.title,
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4.h),
                           Text('$employeeName · $status'),
                           if (scheduledDate != null) ...[
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4.h),
                             Text(
                                 'Scheduled: ${DateFormat.yMMMd().format(scheduledDate)}'),
                           ],
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           Text(request['description']?.toString() ?? ''),
                           if (request['review_notes'] != null) ...[
-                            const SizedBox(height: 6),
+                            SizedBox(height: 6.h),
                             Text('Review: ${request['review_notes']}'),
                           ],
                           if (status == 'pending') ...[
-                            const SizedBox(height: 10),
+                            SizedBox(height: 10.h),
                             Wrap(
-                              spacing: 8,
+                              spacing: 8.w,
                               children: [
                                 OutlinedButton(
                                   onPressed: () => _review(
@@ -304,7 +314,7 @@ class _MaintenanceRequestList extends ConsumerWidget {
                           ],
                           if (status == 'approved')
                             Wrap(
-                              spacing: 8,
+                              spacing: 8.w,
                               children: [
                                 TextButton(
                                   onPressed: () => _review(
@@ -418,7 +428,7 @@ Future<_MaintenanceReview?> _askMaintenanceSchedule(
               icon: const Icon(Icons.calendar_today_outlined),
               label: Text(DateFormat.yMMMd().format(scheduledDate)),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             TextField(
               controller: controller,
               autofocus: true,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/widgets/AppNotifications.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../providers/SupportProviders.dart';
@@ -68,18 +69,20 @@ class _EmployeeRequestsScreenState
           ref.invalidate(maintenanceRequestsProvider);
         },
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16.r),
           children: [
             Text(
               'Device requests',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: AppTextStyles.sectionTitle,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             deviceRequests.when(
-              loading: () => const Center(
-                  child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: CircularProgressIndicator())),
+              loading: () => Center(
+                child: Padding(
+                  padding: EdgeInsets.all(12.r),
+                  child: const CircularProgressIndicator(),
+                ),
+              ),
               error: (_, __) => const AppErrorState(
                 message: 'Could not load device requests. Pull down to retry.',
               ),
@@ -108,17 +111,19 @@ class _EmployeeRequestsScreenState
                       );
               },
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             Text(
               'Maintenance requests',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: AppTextStyles.sectionTitle,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             maintenanceRequests.when(
-              loading: () => const Center(
-                  child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: CircularProgressIndicator())),
+              loading: () => Center(
+                child: Padding(
+                  padding: EdgeInsets.all(12.r),
+                  child: const CircularProgressIndicator(),
+                ),
+              ),
               error: (_, __) => const AppErrorState(
                 message:
                     'Could not load maintenance requests. Pull down to retry.',
@@ -155,8 +160,11 @@ class _EmployeeRequestsScreenState
   }
 
   Widget _empty(String message) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(message, style: TextStyle(color: AppColors.textSecondary)),
+        padding: EdgeInsets.symmetric(vertical: 8.h),
+        child: Text(
+          message,
+          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+        ),
       );
 
   Widget _requestCard({
@@ -167,9 +175,14 @@ class _EmployeeRequestsScreenState
     VoidCallback? onCancel,
   }) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: 12.h),
       child: ListTile(
-        title: Text(title),
+        title: Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.title,
+        ),
         subtitle: Text(
           '$subtitle${reviewNotes == null || reviewNotes.isEmpty ? '' : '\nReview: $reviewNotes'}',
         ),
@@ -272,8 +285,8 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
     return AlertDialog(
       title:
           Text(_isDeviceRequest ? 'Request a device' : 'Request maintenance'),
-      content: SizedBox(
-        width: 440,
+      content: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 440.w),
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -327,7 +340,9 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
                                 'No device is assigned to your account yet. '
                                 'Ask an Admin to assign a device before requesting maintenance.',
                                 style:
-                                    TextStyle(color: AppColors.textSecondary),
+                                    AppTextStyles.body.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
                               )
                             : DropdownButtonFormField<String>(
                                 initialValue: items
@@ -390,9 +405,9 @@ class _RequestFormDialogState extends ConsumerState<_RequestFormDialog> {
               ? null
               : _submit,
           child: _saving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
+              ? SizedBox(
+                  width: 18.w,
+                  height: 18.h,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Text('Submit'),

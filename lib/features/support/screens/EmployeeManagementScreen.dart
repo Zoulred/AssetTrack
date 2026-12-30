@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/services/SupabaseService.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
@@ -29,7 +30,7 @@ class _EmployeeManagementScreenState
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16.r),
             child: TextField(
               onChanged: (value) => setState(() => _search = value.trim()),
               decoration: const InputDecoration(
@@ -43,7 +44,7 @@ class _EmployeeManagementScreenState
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, __) => const Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: EdgeInsets.all(24.r),
                   child: AppErrorState(
                     message:
                         'Could not load employee accounts. Pull down to refresh and retry.',
@@ -64,7 +65,8 @@ class _EmployeeManagementScreenState
                   return Center(
                     child: Text(
                       query.isEmpty ? 'No employee accounts.' : 'No matches.',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: AppTextStyles.body
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                   );
                 }
@@ -74,7 +76,7 @@ class _EmployeeManagementScreenState
                     ref.invalidate(deviceListProvider);
                   },
                   child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {
                       final employee = filtered[index];
@@ -86,16 +88,22 @@ class _EmployeeManagementScreenState
                               .length ??
                           0;
                       return Card(
-                        margin: const EdgeInsets.only(bottom: 10),
+                        margin: EdgeInsets.only(bottom: 10.h),
                         child: ListTile(
                           leading: CircleAvatar(
+                            radius: 20.r,
                             child: Text(
                               fullName.isEmpty
                                   ? 'U'
                                   : fullName.substring(0, 1).toUpperCase(),
                             ),
                           ),
-                          title: Text(fullName),
+                          title: Text(
+                            fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.title,
+                          ),
                           subtitle: Text(
                             '${employee['email'] ?? ''}\n'
                             '${employee['department'] ?? 'No department'} · '
@@ -232,8 +240,8 @@ class _EmployeeManagementScreenState
       context: context,
       builder: (context) => AlertDialog(
         title: Text(employee['full_name'] as String? ?? 'Employee'),
-        content: SizedBox(
-          width: 440,
+        content: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 440.w),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -245,9 +253,9 @@ class _EmployeeManagementScreenState
                 Text('Role: ${employee['role'] ?? '-'}'),
                 Text(
                     'Account: ${employee['is_active'] == true ? 'Active' : 'Deactivated'}'),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Text('Assigned devices: $assignedCount'),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 FutureBuilder<Map<String, List<Map<String, dynamic>>>>(
                   future: overview,
                   builder: (context, snapshot) {
@@ -266,8 +274,10 @@ class _EmployeeManagementScreenState
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Assigned devices',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          'Assigned devices',
+                          style: AppTextStyles.title,
+                        ),
                         if (devices.isEmpty)
                           const Text('No assigned devices.')
                         else
@@ -278,9 +288,11 @@ class _EmployeeManagementScreenState
                                 subtitle: Text(
                                     '${device['asset_id']} · ${device['status']}'),
                               )),
-                        const SizedBox(height: 8),
-                        const Text('Ticket history',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        SizedBox(height: 8.h),
+                        Text(
+                          'Ticket history',
+                          style: AppTextStyles.title,
+                        ),
                         if (tickets.isEmpty)
                           const Text('No support tickets.')
                         else

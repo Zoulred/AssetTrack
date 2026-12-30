@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/AppTheme.dart';
 import '../../../core/widgets/AppNotifications.dart';
@@ -27,7 +28,7 @@ class EmployeeDevicesScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: EdgeInsets.all(24.r),
             child: AppErrorState(
               message:
                   'Could not load your assigned devices. Pull down to refresh.',
@@ -36,37 +37,50 @@ class EmployeeDevicesScreen extends ConsumerWidget {
         ),
         data: (items) => items.isEmpty
             ? Center(
-                child: Text(
-                  'No devices are assigned to your account.',
-                  style: TextStyle(color: AppColors.textSecondary),
+                child: Padding(
+                  padding: EdgeInsets.all(24.r),
+                  child: Text(
+                    'No devices are assigned to your account.',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.body
+                        .copyWith(color: AppColors.textSecondary),
+                  ),
                 ),
               )
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(assignedDevicesProvider),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final device = items[index];
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          child: Icon(Icons.devices_rounded),
-                        ),
-                        title: Text(device.deviceName),
-                        subtitle: Text(
-                          '${device.assetId}\n'
-                          '${device.brand ?? ''} ${device.model ?? ''}\n'
-                          '${device.condition ?? 'Condition not recorded'} · '
-                          '${device.status ?? 'Status not recorded'}',
-                        ),
-                        isThreeLine: true,
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => context.push('/device/${device.id}'),
-                      ),
-                    );
-                  },
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 900.w),
+                    child: ListView.builder(
+                      padding: EdgeInsets.all(16.w),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final device = items[index];
+                        return Card(
+                          margin: EdgeInsets.only(bottom: 10.h),
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              radius: 24.r,
+                              child: Icon(Icons.devices_rounded, size: 24.r),
+                            ),
+                            title: Text(device.deviceName,
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                            subtitle: Text(
+                              '${device.assetId}\n'
+                              '${device.brand ?? ''} ${device.model ?? ''}\n'
+                              '${device.condition ?? 'Condition not recorded'} · '
+                              '${device.status ?? 'Status not recorded'}',
+                            ),
+                            isThreeLine: true,
+                            trailing: Icon(Icons.chevron_right_rounded,
+                                size: 24.r),
+                            onTap: () => context.push('/device/${device.id}'),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
       ),

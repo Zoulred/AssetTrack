@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -160,35 +161,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       backgroundColor: AppColors.primaryBg,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24.w),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 40),
+                SizedBox(height: 40.h),
                 Center(
                   child: Container(
-                    width: 80,
-                    height: 80,
+                    width: 80.w,
+                    height: 80.h,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [AppColors.primaryBlue, AppColors.accentCyan],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(color: AppColors.border),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.primaryBlue.withValues(alpha: 0.28),
-                          blurRadius: 24,
-                          spreadRadius: 2,
+                          blurRadius: 24.r,
+                          spreadRadius: 2.r,
                         ),
                       ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       child: Image.asset(
                         'assets/images/Icon.png',
                         fit: BoxFit.cover,
@@ -197,17 +198,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 Text(_isSignUp ? 'Create Account' : 'Welcome Back',
-                    style: const TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
+                    style: AppTextStyles.pageTitle.copyWith(fontSize: 28.sp)),
+                SizedBox(height: 8.h),
                 Text(
                     _isSignUp
                         ? 'Register to start managing assets'
                         : 'Sign in to continue',
                     style: TextStyle(color: AppColors.textSecondary)),
-                const SizedBox(height: 32),
+                SizedBox(height: 32.h),
                 if (_isSignUp) ...[
                   TextFormField(
                     controller: _nameCtrl,
@@ -218,7 +218,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                 ],
                 TextFormField(
                   controller: _emailCtrl,
@@ -235,7 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 TextFormField(
                   controller: _passCtrl,
                   obscureText: _obscure,
@@ -255,36 +255,59 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
-                Row(
+                SizedBox(height: 12.h),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
-                    Checkbox(
-                      value: _remember,
-                      activeColor: AppColors.primaryBlue,
-                      onChanged: (v) => setState(() => _remember = v ?? false),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: _remember,
+                          activeColor: AppColors.primaryBlue,
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          onChanged: (v) =>
+                              setState(() => _remember = v ?? false),
+                        ),
+                        Text('Remember Me', style: AppTextStyles.body),
+                      ],
                     ),
-                    const Text('Remember Me'),
-                    const Spacer(),
                     if (!_isSignUp)
                       TextButton(
                         onPressed: _forgotPassword,
-                        child: const Text('Forgot Password?',
-                            style: TextStyle(color: AppColors.accentCyan)),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                          padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: const Text(
+                          'Forgot Password?',
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.body
+                              .copyWith(color: AppColors.accentCyan),
+                        ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 ElevatedButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
                       ? const SizedBox(
-                          height: 22,
-                          width: 22,
+                          height: 22.h,
+                          width: 22.w,
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white))
                       : Text(_isSignUp ? 'Create Account' : 'Login'),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Center(
                   child: TextButton(
                     onPressed: () => setState(() {
